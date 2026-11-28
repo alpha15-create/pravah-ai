@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tehri Dam – cloudburst and overflow twin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1a37;--ac:#2563eb;--ink:#0f172a;--mut:#64748b;--bd:#e2e8f0;--bg:#f4f6fa;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+.app{display:grid;grid-template-columns:minmax(340px,430px) minmax(0,1fr);height:100%}
+.side{overflow:auto;border-right:1px solid var(--bd);min-height:0}
+.top{position:sticky;top:0;z-index:3;background:var(--navy);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px}
+.top b{font-weight:600}.top span.id{opacity:.6;margin-left:8px}
+.pill{border:1px solid #3b5bdb;background:rgba(37,99,235,.18);color:#9db8ff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:500;white-space:nowrap}
+.alert{margin:12px;border-radius:12px;padding:14px 16px;border:2px solid}
+.alert h3{margin:0 0 4px;font-size:16px;font-weight:700}.alert p{margin:0 0 6px}.alert ul{margin:6px 0 0;padding-left:18px}.alert small{display:block;margin-top:8px;opacity:.7}
+.alert.danger{background:#fff1f1;border-color:#ef4444;color:#7f1d1d}
+.alert.watch{background:#fffbeb;border-color:#f59e0b;color:#78350f}
+.alert.ok{background:#f0fdf4;border-color:#22c55e;color:#14532d}
+.hero{margin:12px;border-radius:12px;background:linear-gradient(115deg,#0b1a37,#17345f 62%,#2c6577);color:#fff;padding:18px}
+.hero h1{display:flex;align-items:center;gap:10px;margin:0;font-size:26px;font-weight:700;line-height:1.1}
+.hero .sub{opacity:.75;margin:4px 0 18px}
+.badge{font-size:11px;font-weight:700;letter-spacing:.06em;border-radius:5px;padding:3px 8px;border:1px solid}
+.badge.danger{background:#5b1a1f;color:#ff8c8c;border-color:#a73a40}
+.badge.watch{background:#5a3a0a;color:#ffd27a;border-color:#a8741a}
+.badge.ok{background:#0f4a2a;color:#7ee2a8;border-color:#1f8a54}
+.stats{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px}
+.stats small{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.65}
+.stats b{font-size:26px;font-weight:700}.stats em{font-style:normal;font-size:13px;opacity:.7;margin-left:3px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin:12px}
+.card h2{margin:0 0 12px;font-size:15px;font-weight:600}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin-bottom:12px;align-items:baseline}
+.row b{font-weight:600}.row span{color:var(--mut);font-variant-numeric:tabular-nums}
+.row input{grid-column:1/-1;width:100%;margin:4px 0 0}
+input[type=range],input[type=checkbox]{accent-color:var(--ac)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{font:500 13px Inter,system-ui,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--bd);border-radius:8px;padding:5px 10px;cursor:pointer}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.chip:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.lay{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lay label{display:flex;gap:8px;align-items:center;cursor:pointer}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}dt{color:var(--mut)}dd{margin:0;font-weight:600}
+.note{margin:0 16px 16px;color:var(--mut);font-size:12px}
+.stage{position:relative;min-width:0;min-height:0;margin:12px;border-radius:14px;overflow:hidden;border:1px solid var(--bd);background:#cfe0ee}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.views{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 20px)}
+.views .chip{background:rgba(255,255,255,.92)}
+.hud{position:absolute;left:10px;bottom:10px;background:rgba(11,26,55,.85);color:#fff;border-radius:8px;padding:5px 10px;font-size:12px}
+.evl{list-style:none;margin:0;padding:0}.evl li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--bd)}.evl time{color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.lb{position:absolute;left:0;top:0;pointer-events:none;background:rgba(11,26,55,.85);color:#fff;border-radius:6px;padding:1px 7px;font:500 12px Inter,sans-serif;white-space:nowrap}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,52%) minmax(0,48%)}.stage{order:-1;margin:8px}.side{border-right:0}.hero h1{font-size:22px}.stats b{font-size:21px}}
+.alert.over{background:#3b0a0a;border-color:#ef4444;color:#fff;animation:pls 1.3s ease-in-out infinite}
+@keyframes pls{50%{box-shadow:0 0 0 7px rgba(239,68,68,.35)}}
+@media(prefers-reduced-motion:reduce){.alert.over{animation:none}}
+.badge.over{background:#b91c1c;color:#fff;border-color:#fecaca}
+.st{font-size:11px;font-weight:700;letter-spacing:.04em;border-radius:5px;padding:2px 8px;border:1px solid;white-space:nowrap;align-self:flex-start}
+.st.ok{background:#f0fdf4;color:#14532d;border-color:#22c55e}
+.st.watch{background:#fffbeb;color:#78350f;border-color:#f59e0b}
+.st.danger{background:#fff1f1;color:#7f1d1d;border-color:#ef4444}
+.tn{flex:1}.tn small{display:block;color:var(--mut)}
+.mini{margin:10px 0 0;color:var(--mut);font-size:12px}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="top"><div><b>Tehri Dam</b><span class="id">IND-UK-THR-001</span></div><span style="display:flex;gap:8px;align-items:center"><span class="pill">Simulation Mode</span><button class="chip" id="rst" style="padding:3px 10px;font-size:12px">↺ Reset model</button></span></div>
+  <div class="alert danger" id="alert"></div>
+  <section class="hero">
+    <h1>Tehri Dam <span class="badge danger" id="badge">DANGER</span></h1>
+    <div class="sub">Bhagirathi River · IND-UK-THR-001</div>
+    <div class="stats">
+      <div><small>Max. capacity</small><b>3,540</b><em>million m³</em></div>
+      <div><small>Current level</small><b id="kLevel">823.7</b><em>m</em></div>
+      <div><small>Storage</small><b id="kStor">69%</b></div>
+    </div>
+  </section>
+  <section class="card"><h2>Reservoir and gates</h2>
+    <div class="chips"><button class="chip" data-sc="normal">Normal day</button><button class="chip" data-sc="flood">Monsoon flood</button></div>
+    <div class="row"><b>Reservoir level</b><span id="lvv"></span><input type="range" id="lv" min="805" max="842" step="0.1" value="823.7" aria-label="Reservoir level"></div>
+    <div class="row"><b>Spillway gate opening</b><span id="gov"></span><input type="range" id="go" min="0" max="100" value="65" aria-label="Gate opening"></div>
+    <div class="row"><b>Inflow</b><span id="inv"></span></div>
+    <div class="chips" id="spd"><button class="chip" data-sp="600">10 min/s</button><button class="chip on" data-sp="3600">1 h/s</button><button class="chip" data-sp="21600">6 h/s</button></div>
+    <label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="ar" checked> Run simulation (inflow, gates and level)</label>
+  </section>
+  <section class="card"><h2>Cloudburst and overflow</h2>
+    <div class="chips"><button class="chip" id="burst">⛈ Trigger cloudburst</button><button class="chip" id="drill" title="Near-full reservoir, jammed gates, beyond-design cloudburst">⚠ Overflow drill</button></div>
+    <div class="row"><b>Peak rainfall</b><span id="bpv"></span><input type="range" id="bp" min="40" max="200" step="5" value="120" aria-label="Peak rainfall in millimetres per hour"></div>
+    <div class="row"><b>Duration</b><span id="bdv"></span><input type="range" id="bd" min="2" max="24" step="1" value="10" aria-label="Cloudburst duration in hours"></div>
+    <label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-bottom:12px"><input type="checkbox" id="jm"> Spillway gates jammed by debris</label>
+    <label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-bottom:12px"><input type="checkbox" id="brk" checked> Embankment can breach when overtopped</label>
+    <dl><dt>Rain now</dt><dd id="rnow">0 mm/h</dd><dt>Peak inflow</dt><dd id="rcum">1,300 m³/s</dd><dt>Crest margin</dt><dd id="crm"></dd><dt>Dam breach</dt><dd id="brv">none</dd></dl>
+    <p class="mini">A cloudburst is 100 mm/h or more over a small area. Rain becomes inflow through an assumed catchment response (95 m³/s per mm/h) with a 1.5 h lag. Durations are time-compressed for the demo. If the level passes the crest, water spills over the top and the release grows with the depth. With breaching on, sustained overtopping erodes a gap and the reservoir empties into the valley.</p>
+  </section>
+  <section class="card"><h2>Reservoir level forecast</h2><canvas id="ch" style="height:150px;cursor:default;touch-action:auto" aria-label="Reservoir level chart"></canvas></section>
+  <section class="card"><h2>Rainfall, inflow and release</h2><canvas id="hy" style="height:170px;cursor:default;touch-action:auto" aria-label="Rainfall, inflow and release chart"></canvas></section>
+  <section class="card"><h2>Downstream towns</h2><ul class="evl" id="towns"></ul></section>
+  <section class="card"><h2>Climate control</h2>
+    <div class="chips" id="wch"><button class="chip on" data-w="clear">Clear</button><button class="chip" data-w="cloudy">Cloudy</button><button class="chip" data-w="rain">Rain</button><button class="chip" data-w="storm">Storm</button><button class="chip" data-w="cloudburst">Cloudburst</button><button class="chip" data-w="snow">Snow</button><button class="chip" data-w="fog">Fog</button></div>
+    <div class="row"><b>Intensity</b><span id="wnv"></span><input type="range" id="wn" min="0" max="100" value="60"></div>
+    <div class="row"><b>Time of day</b><span id="tmv"></span><input type="range" id="tm" min="0" max="24" step="0.25" value="11"></div>
+    <div class="row"><b>Temperature</b><span id="tcv"></span><input type="range" id="tc" min="-10" max="35" value="16"></div>
+    <div class="row"><b>Wind</b><span id="wiv"></span><input type="range" id="wi" min="0" max="10" value="3"></div>
+  </section>
+  <section class="card"><h2>Layers</h2>
+    <div class="lay"><label><input type="checkbox" id="tw" checked> Reservoir</label><label><input type="checkbox" id="ts" checked> Spillways</label><label><input type="checkbox" id="tp" checked> Power complex</label><label><input type="checkbox" id="tl" checked> Labels</label><label style="grid-column:1/-1"><input type="checkbox" id="tu"> See-through (clay core, powerhouse)</label></div>
+    <div class="chips" style="margin:12px 0 0"><b style="align-self:center">Quality</b><button class="chip" data-q="0">Low</button><button class="chip" data-q="1">Medium</button><button class="chip" data-q="2">High</button></div>
+  </section>
+  <section class="card"><h2>Dam facts</h2>
+    <dl><dt>Type</dt><dd>Earth and rockfill</dd><dt>Height</dt><dd>260.5 m</dd><dt>Crest length</dt><dd>575 m</dd><dt>Crest width</dt><dd>20 m</dd><dt>Base width</dt><dd>about 1,128 m</dd><dt>Power</dt><dd>1,000 MW</dd></dl>
+  </section>
+  <section class="card"><h2>Event log</h2><ul class="evl" id="evl"></ul></section>
+  <p class="note">Scaled demo model (1 unit = 10 m). Levels, releases and alerts are simulated from the sliders, not live data. Valley and spillway layout are simplified.</p>
+</aside>
+<main class="stage" id="stage">
+  <canvas id="c" aria-label="Interactive 3D model of Tehri Dam"></canvas>
+  <div class="views"><button class="chip" data-v="up">Upstream</button><button class="chip" data-v="down">Downstream</button><button class="chip" data-v="top">Top</button><button class="chip" data-v="spill">Gates</button><button class="chip" data-v="power">Powerhouse</button><button class="chip" data-v="cloud">Storm cell</button><button class="chip" data-v="over">Overflow</button><button class="chip" id="tour">▶ Tour</button><button class="chip" id="rs">Reset view</button></div>
+  <div class="hud" id="hud"></div><div class="hud" id="fps" style="left:auto;right:10px"></div><div class="hud" id="fbn" style="left:50%;bottom:10px;transform:translateX(-50%);background:rgba(127,29,29,.94);font-weight:600;display:none;text-align:center"></div>
+</main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const cv=document.getElementById('c'),$=id=>document.getElementById(id);
+const stage=$('stage'),ST={level:823.7,inflow:1300,og:.65,t:11,cloud:0,rain:0,snow:0,fog:0,wind:3,temp:16,type:'clear',int:.6,mmh:0,cum:0,qpk:1300,rel:0,over:-16,burst:false},cloudSp=[];let flash=0,hemiBase=1,lvAcc=0,gv=26.9;
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(45,1,1,2500);
+const hemi=new THREE.HemisphereLight(0xcfe3ff,0x6b6454,.8);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff0d0,1);sun.position.set(-120,150,150);sun.castShadow=true;const SM=/Mobi/.test(navigator.userAgent)?2048:4096;sun.shadow.mapSize.set(SM,SM);
+Object.assign(sun.shadow.camera,{left:-230,right:230,top:230,bottom:-230,near:1,far:800});sun.shadow.bias=-.0005;sun.shadow.normalBias=.25;scene.add(sun);
+function isDark(){const t=document.documentElement.dataset.theme;return t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)}
+const skyC=document.createElement('canvas');skyC.width=2;skyC.height=256;const skyT=new THREE.CanvasTexture(skyC);scene.background=skyT;
+const SK={day:['#5b93cc','#b4d0e4','#dfe9ec'],dusk:['#3d4f8c','#e2956a','#f6c38e'],night:['#050b18','#0d1b30','#17283f'],grey:['#7c8791','#a5afb6','#c3cacf']};
+function updateSky(){const e=Math.sin((ST.t-6)/12*Math.PI),dayW=sm(.12,.5,e),nightW=1-sm(-.18,.08,e),oc=ST.cloud,lum=.18+.82*Math.min(1,dayW+(1-nightW)*.45);
+  const cl=SK.day.map((_,i)=>new THREE.Color(SK.night[i]).lerp(new THREE.Color(SK.dusk[i]),1-nightW).lerp(new THREE.Color(SK.day[i]),dayW).lerp(new THREE.Color(SK.grey[i]).multiplyScalar(lum),oc*.8));
+  const g=skyC.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#'+cl[0].getHexString());gr.addColorStop(.6,'#'+cl[1].getHexString());gr.addColorStop(1,'#'+cl[2].getHexString());g.fillStyle=gr;g.fillRect(0,0,2,256);skyT.needsUpdate=true;
+  const fg=Math.max(ST.fog,.3*Math.max(ST.rain,ST.snow));scene.fog=new THREE.Fog(cl[2].clone(),380-370*fg,1200-1020*fg);
+  const a=(ST.t-6)/12*Math.PI;sun.position.set(-140*Math.cos(a),Math.max(10,175*Math.sin(a)),120);
+  sun.color.set('#ff9a55').lerp(new THREE.Color('#fff0d0'),sm(.05,.45,e));sun.intensity=Math.pow(Math.max(0,e),.6)*1.35*(1-.65*oc);
+  hemiBase=.3+.7*Math.max(0,e)*(1-.4*oc)+.15*(1-nightW);hemi.color.copy(cl[1]).lerp(new THREE.Color('#ffffff'),.35);
+  cloudSp.forEach(sp=>{sp.material.opacity=.12+.65*oc;sp.material.color.setScalar(Math.min(1,(1-.45*oc)*lum+.1))})}
+function tex(base,amp,n,rep,wide){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,256,256);
+  for(let i=0;i<n;i++){const k=Math.random()<.5?0:255;g.fillStyle=`rgba(${k},${k},${k},${.03+Math.random()*amp})`;const w=2+Math.random()*(wide?40:9);g.fillRect(Math.random()*256,Math.random()*256,w,w*(wide?.15:.5+Math.random()))}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=4;return t}
+const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+const box=(x,z,x0,x1,z0,z1,m)=>sm(x0-m,x0,x)*(1-sm(x1,x1+m,x))*sm(z0-m,z0,z)*(1-sm(z1,z1+m,z));
+// valley path, spillway chute path
+const C=x=>x>70?22*Math.sin((x-70)/55)*sm(70,130,x):x<-70?-28*Math.sin((-x-70)/70)*sm(-70,-130,x):0;
+const ZC=x=>44-(44-C(x))*sm(55,105,x);
+const YC=x=>Math.max(.5,x<2?19.5:19.5-.26*(x-2));
+function H(x,z){const d=Math.abs(z-C(x));let h=d<40?Math.max(0,(d-4)*1.05):37.8+(d-40)*.7;
+  h+=sm(30,50,d)*(Math.sin(x*.07+z*.02)*3+Math.sin(z*.11+x*.05)*2.5+Math.sin(x*.19)*Math.sin(z*.17)*2+Math.sin(x*.03)*Math.sin(z*.04)*12);
+  h+=Math.max(0,(-x-110)*.13);const tw=box(x,z,-100,12,-80,-30,14);if(tw>0&&h>25){const q4=h/4;h+=((Math.floor(q4)+sm(.55,1,q4%1))*4-h)*tw*.85}
+  const wp=Math.max(box(x,z,-32,14,28,52,7),box(x,z,-14,14,-52,-28,7));if(h>26)h+=(26-h)*wp;
+  const wz=(1-sm(7,13,Math.abs(z-ZC(x))))*sm(-36,-30,x)*(1-sm(92,100,x));if(wz>0)h+=(YC(x)-h)*wz;return h}
+const tg=new THREE.PlaneGeometry(700,520,280,208).rotateX(-Math.PI/2);
+const P=tg.attributes.position,cols=new Float32Array(P.count*3),cc=new THREE.Color();
+const gn=(x,z)=>Math.sin(x*.045+1)*Math.sin(z*.05)+.5*Math.sin(x*.11+z*.07)+.25*Math.sin(z*.13-x*.09);const tG=new THREE.Color();const pal=['#6d7a4a','#8a8156','#9b8d73','#8f8b84','#eef2f3'].map(c=>new THREE.Color(c));
+for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i),h=H(x,z);P.setY(i,h);const j=(Math.random()-.5)*.06;
+  cc.set('#c9a060').lerp(tG.set('#468f30'),sm(-.55,-.15,gn(x,z)));if(h>18)cc.lerp(tG.set('#2f6f2a'),Math.min(.55,(h-18)/60));if(h>100)cc.lerp(pal[4],Math.min(1,(h-100)/25));else if(h>70)cc.lerp(pal[3],(h-70)/60*.6);
+  if(x<-3&&h>19&&h<23)cc.set('#e6cf9a');if(x<-3&&h>=23&&h<31)cc.lerp(tG.set('#7cc83c'),.75);cols.set([cc.r+j,cc.g+j,cc.b+j],i*3)}
+tg.setAttribute('color',new THREE.BufferAttribute(cols,3));tg.computeVertexNormals();
+{const ny=tg.attributes.normal,rock=new THREE.Color('#b27b45'),lt=new THREE.Color('#dcb274');for(let i=0;i<P.count;i++){const st=1-ny.getY(i);if(st>.3){const k=Math.min(1,(st-.3)*2.6),band=.5+.5*Math.sin(P.getY(i)*.9+P.getX(i)*.05);cc.setRGB(cols[i*3],cols[i*3+1],cols[i*3+2]).lerp(rock,k*.8).lerp(lt,k*band*.25);cols.set([cc.r,cc.g,cc.b],i*3)}}}
+const cols0=cols.slice();let lastSL=-1;
+function applySnow(sl){if(Math.abs(sl-lastSL)<1)return;lastSL=sl;const a=tg.attributes.color.array;for(let i=0;i<P.count;i++){const k=sm(sl,sl+14,P.getY(i));
+  for(let c=0;c<3;c++)a[i*3+c]=cols0[i*3+c]+([.95,.97,.98][c]-cols0[i*3+c])*k}tg.attributes.color.needsUpdate=true}
+const terrain=new THREE.Mesh(tg,(()=>{const t=tex('#f4f2ec',.22,5000,110);return new THREE.MeshPhongMaterial({vertexColors:true,map:t,bumpMap:t,bumpScale:1.5,shininess:4,specular:0x111111,transparent:true})})());
+terrain.receiveShadow=terrain.castShadow=true;scene.add(terrain);
+// dam body with berms
+const pts=[[-55,0],[-1,26],[1,26]];let X=1,Y=26;for(let k=0;k<4;k++){X+=13.65;Y-=6.5;pts.push([X,Y]);if(k<3){X+=2;pts.push([X,Y])}}
+const sh=new THREE.Shape();pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));sh.closePath();
+const dg=new THREE.ExtrudeGeometry(sh,{depth:60,bevelEnabled:false}).translate(0,0,-30);
+const nr=dg.attributes.normal,dcol=new Float32Array(nr.count*3);
+for(let i=0;i<nr.count;i++){const nx=nr.getX(i),ny=nr.getY(i);dcol.set(ny>.9?[1.5,1.45,1.35]:nx<-.3?[1.4,1.4,1.3]:nx>.3?[1.55,1.5,1.35]:[1.3,1.25,1.15],i*3)}
+dg.setAttribute('color',new THREE.BufferAttribute(dcol,3));
+function stones(){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#77726a';g.fillRect(0,0,512,512);
+for(let i=0;i<1500;i++){const x=Math.random()*512,y=Math.random()*512,rx=6+Math.random()*14,ry=rx*(.55+Math.random()*.4),v=125+Math.random()*100|0;
+g.fillStyle=`rgb(${v},${v-4},${v-10})`;g.strokeStyle='rgba(30,28,26,.55)';g.lineWidth=2;g.beginPath();g.ellipse(x,y,rx,ry,Math.random()*3,0,6.3);g.fill();g.stroke()}
+const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.repeat.set(.12,.12);return t}
+const rip=stones();
+const dam=new THREE.Mesh(dg,new THREE.MeshPhongMaterial({map:rip,bumpMap:rip,bumpScale:5,shininess:4,specular:0x111111,vertexColors:true,transparent:true}));dam.castShadow=dam.receiveShadow=true;scene.add(dam);
+// clay core (visible in see-through mode)
+const cs=new THREE.Shape();[[-4,0],[-1,25],[1,25],[4,0]].forEach((p,i)=>i?cs.lineTo(p[0],p[1]):cs.moveTo(p[0],p[1]));
+scene.add(new THREE.Mesh(new THREE.ExtrudeGeometry(cs,{depth:56,bevelEnabled:false}).translate(0,0,-28),new THREE.MeshLambertMaterial({color:0xa4603f})));
+const M=c=>new THREE.MeshLambertMaterial({color:c,transparent:true}),dark=M(0x303234),lite=M(0xdad6cc),green=M(0x2f7d4f),steel=M(0x5b6770),yel=M(0xe6b800);
+const add=(g,m,x,y,z,p=scene)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
+const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+// crest road, green lane, parapets, lamps, access to both abutments
+add(B(2,.2,76),dark,0,26.1,0);add(B(.5,.05,76),green,0,26.25,0);
+[-1.05,1.05].forEach(o=>add(B(.2,.7,76),lite,o,26.4,0));
+const lamp=new THREE.CylinderGeometry(.08,.08,2.2,6);for(let z=-33;z<=33;z+=6)[-1.1,1.1].forEach(o=>add(lamp,steel,o,27.2,z));
+// zig-zag roads on the downstream face
+const zz=[[1,26,26],[14.65,19.5,26],[15.65,19.5,-26],[16.65,19.5,-26],[30.3,13,-26],[31.3,13,26],[32.3,13,26],[45.95,6.5,26],[46.95,6.5,-26],[47.95,6.5,-26],[61.6,0,-26]];
+for(let i=1;i<zz.length;i++){const a=new THREE.Vector3(zz[i-1][0]+.2,zz[i-1][1]+.15,zz[i-1][2]),b=new THREE.Vector3(zz[i][0]+.2,zz[i][1]+.15,zz[i][2]);
+  const r=add(B(1.2,.1,a.distanceTo(b)),dark,0,0,0);r.position.copy(a).add(b).multiplyScalar(.5);r.lookAt(b)}
+add(B(2,.2,8),dark,0,26.1,34);add(B(2,.2,8),dark,0,26.1,-34);
+// water
+const wt=tex('#2e7f6c',.15,900,22,true);
+const water=add(new THREE.PlaneGeometry(304,170).rotateX(-Math.PI/2),new THREE.MeshPhongMaterial({color:0xcfe6ee,map:wt,transparent:true,opacity:.9,shininess:120,specular:0x9fbfcc,bumpMap:wt,bumpScale:.5}),-155,23,0);
+function rib(f,x0,x1,n,hw,y,uk,zf){const v=[],u=[],ix=[];for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,c=zf(x),yy=y(x);v.push(x,yy,c-hw,x,yy,c+hw);u.push(i*uk,0,i*uk,1);if(i)ix.push(2*i-2,2*i-1,2*i,2*i-1,2*i+1,2*i)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);g.computeVertexNormals();return g}
+const rt=tex('#17808a',.2,500,1,true);scene.add(new THREE.Mesh(rib(0,58,300,110,3.2,()=>.3,.25,C),new THREE.MeshPhongMaterial({map:rt,shininess:80})));
+// forest (sparse, dry hillside)
+const NT=2600,tr=new THREE.InstancedMesh(new THREE.ConeGeometry(1.2,4.5,6).translate(0,2.2,0),new THREE.MeshLambertMaterial({color:0xffffff}),NT);
+const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),eu=new THREE.Euler();let n=0;
+for(let i=0;i<NT*3&&n<NT;i++){const x=(Math.random()-.5)*660,z=(Math.random()-.5)*480,h=H(x,z);
+  if(gn(x,z)<-.45||h<1.5||h>55||(x<-3&&h<24.5)||(x>55&&Math.abs(z-C(x))<6)||(x>-62&&x<72&&Math.abs(z)<34)||(Math.abs(z-ZC(x))<15&&x>-45&&x<110)||(Math.abs(x)<22&&Math.abs(z)>24&&Math.abs(z)<58))continue;
+  const s=.6+Math.random()*.9;m4.compose(new THREE.Vector3(x,h-.3,z),q.setFromEuler(eu.set(0,Math.random()*6,0)),new THREE.Vector3(s,s*(.9+Math.random()*.5),s));
+  tr.setMatrixAt(n,m4);tr.setColorAt(n,cc.setHSL(.27+Math.random()*.05,.6,.28+Math.random()*.1));n++}
+tr.count=n;tr.castShadow=true;scene.add(tr);
+// ---- spillway complex (right bank): gated chute + shaft inlet drum
+const spill=new THREE.Group();scene.add(spill);
+const conc=M(0xf0ece2);conc.side=THREE.DoubleSide;const terra=M(0xb8754f);
+add(rib(0,3,100,48,6,x=>YC(x)+.25,.2,ZC),M(0xa8643f),0,0,0,spill).castShadow=false;
+const cwt=tex('#e8f5f7',.5,1200,1,true);
+const cw=add(rib(0,3,100,48,4.6,x=>YC(x)+.55,.12,ZC),new THREE.MeshPhongMaterial({map:cwt,transparent:true,shininess:100}),0,0,0,spill);cw.castShadow=false;
+for(let i=0;i<5;i++)add(B(6,14,.7),conc,0,26,38.2+2.9*i,spill);
+add(B(6.4,.9,12.8),conc,0,33.4,44,spill);
+const gates=[];for(let j=0;j<4;j++)gates.push(add(B(.45,7,2.3),steel,-2.4,23,39.65+2.9*j,spill));
+[37.6,50.4].forEach(z=>add(B(.5,4.5,.5),yel,0,35.9,z,spill));add(B(2.5,.7,13.4),yel,0,38.4,44,spill);
+add(new THREE.CylinderGeometry(4.5,4.5,11,32),terra,-8,23.5,33,spill);add(new THREE.CylinderGeometry(3.7,3.7,.3,32),dark,-8,29.1,33,spill);
+add(B(2.4,1.6,2.4),green,-8,30,33,spill);
+add(B(4,2.2,3),lite,8,27.1,32,spill);add(B(4.4,.4,3.4),green,8,28.4,32,spill);
+// ---- intake towers and yard (left bank)
+const intk=new THREE.Group();scene.add(intk);
+[-36,-42].forEach(z=>{add(B(3.2,15,3.2),terra,-8,33.5,z,intk);add(B(4,1.2,4),lite,-8,41.6,z,intk);add(B(2,1.6,2),green,-8,42.8,z,intk)});
+add(B(3,.4,12),conc,-5,38,-39,intk);
+[0,1,2].forEach(i=>add(B(2.5,2,2.5),lite,8,27,-34-i*4,intk));
+// ---- underground power complex
+const pw=new THREE.Group(),pm=M(0xd98a3d),pipe=M(0x3b7cc4);scene.add(pw);pm.opacity=.9;
+add(B(26,9,34),pm,80,6,-22,pw);
+const turb=[];[-31,-25,-19,-13].forEach(z=>{const t=add(new THREE.CylinderGeometry(1.6,1.6,7,16),M(0x4a4f55),80,6.5,z,pw);for(let k=0;k<6;k++){const f=new THREE.Mesh(B(3.4,6.6,.18),M(0xc9ced3));f.rotation.y=k*Math.PI/6;t.add(f)}turb.push(t)});
+[-30,-24,-18].forEach(z=>add(new THREE.CylinderGeometry(.9,.9,90,12).rotateZ(Math.PI/2),pipe,35,12,z,pw));
+
+// ---- extra detail
+const fl=new THREE.Group();scene.add(fl);
+let go=null;const VW={up:[Math.PI-.35,1.15,230,[0,12,5]],down:[.45,1.1,210,[20,10,0]],top:[Math.PI,.08,270,[25,0,12]],spill:[Math.PI-1,1.1,60,[0,26,44]],power:[.6,1,110,[80,6,-22]],cloud:[.25,1.4,250,[-270,100,-60]],over:[.55,1.25,95,[10,22,0]]};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{auto=false;go=VW[b.dataset.v];if(b.dataset.v==='power'){$('tu').checked=true;$('tu').onchange({target:$('tu')})}});
+function wallRib(s){const v=[],ix=[];for(let i=0;i<=48;i++){const x=3+97*i/48,z=ZC(x)+s*6.05,y=YC(x)+.2;v.push(x,y,z,x,y+1.8,z);if(i)ix.push(2*i-2,2*i-1,2*i,2*i-1,2*i+1,2*i)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();return g}
+[-1,1].forEach(s=>add(wallRib(s),conc,0,0,0,spill));
+gates.forEach(g=>{[-2,0,2].forEach(y=>{const b=new THREE.Mesh(B(.25,.3,2.3),dark);b.position.set(.3,y,0);g.add(b)});const rod=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,7,8),yel);rod.position.set(0,6.5,0);g.add(rod)});
+const cg=document.createElement('canvas');cg.width=cg.height=128;{const x=cg.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,.85)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}
+const ct=new THREE.CanvasTexture(cg);
+const foam=new THREE.Mesh(new THREE.PlaneGeometry(18,12).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:ct,transparent:true,depthWrite:false}));foam.position.set(94,.8,ZC(94));spill.add(foam);
+for(let i=0;i<14;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:ct,transparent:true,opacity:.45,fog:false,depthWrite:false}));sp.position.set((Math.random()-.5)*1000,260+Math.random()*90,(Math.random()-.5)*1000);sp.scale.set(170+Math.random()*130,50+Math.random()*30,1);cloudSp.push(sp);scene.add(sp)}
+function road(pp,w,col){const v=[],ix=[];let k=0;for(let a=0;a<pp.length-1;a++){const [x0,z0]=pp[a],[x1,z1]=pp[a+1],L=Math.hypot(x1-x0,z1-z0),n=Math.ceil(L/2.5),dx=(x1-x0)/L,dz=(z1-z0)/L;
+  for(let i=0;i<=n;i++){const t=i/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,px=-dz*w/2,pz=dx*w/2;v.push(x+px,H(x+px,z+pz)+.5,z+pz,x-px,H(x-px,z-pz)+.5,z-pz);if(k)ix.push(2*k-2,2*k-1,2*k,2*k-1,2*k+1,2*k);k++}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:col,side:THREE.DoubleSide}));m.receiveShadow=true;scene.add(m)}
+road([[8,-45],[-45,-62],[-5,-80],[-55,-98],[-15,-118],[-60,-138],[-20,-160]],2.6,0xe9cf9b);
+road([[14,50],[55,64],[10,82],[60,100],[20,120],[70,140],[30,165]],2.6,0xe9cf9b);
+add(new THREE.CylinderGeometry(4.5,4.5,11,32),terra,-24,23.5,33,spill);add(new THREE.CylinderGeometry(3.7,3.7,.3,32),dark,-24,29.1,33,spill);add(B(2.4,1.6,2.4),green,-24,30,33,spill);
+add(B(16,.5,5),M(0xf8f8f8),-40,23.3,-14,fl);add(B(5,.5,12),M(0xf8f8f8),-45.5,23.3,-8.5,fl);
+road(Array.from({length:13},(_,i)=>{const x=-14-i*12;return[x,C(x)+26.8]}),2.2,0xefe3c4);
+{const x=-95,z=C(x)+26.5;add(new THREE.CylinderGeometry(4.2,4.2,5,32),conc,x,25.5,z);add(new THREE.CylinderGeometry(3.2,3.2,.3,32),dark,x,28.1,z)}
+// shrubs
+const okT=(x,z,h)=>!(gn(x,z)<-.45||h<1.5||h>55||(x<-3&&h<24.5)||(x>55&&Math.abs(z-C(x))<6)||(x>-62&&x<72&&Math.abs(z)<34)||(Math.abs(z-ZC(x))<15&&x>-45&&x<110)||(Math.abs(x)<22&&Math.abs(z)>24&&Math.abs(z)<58));
+{const NS=3500,sb=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.9,0).translate(0,.5,0),new THREE.MeshLambertMaterial({color:0xffffff}),NS);let k=0;
+ for(let i=0;i<NS*3&&k<NS;i++){const x=(Math.random()-.5)*660,z=(Math.random()-.5)*480,h=H(x,z);if(!okT(x,z,h))continue;const sc=.6+Math.random()*1.1;
+  m4.compose(new THREE.Vector3(x,h-.1,z),q.setFromEuler(eu.set(0,Math.random()*6,0)),new THREE.Vector3(sc*1.3,sc,sc*1.3));sb.setMatrixAt(k,m4);sb.setColorAt(k,cc.setHSL(.24+Math.random()*.06,.6,.34+Math.random()*.1));k++}
+ sb.count=k;sb.castShadow=true;scene.add(sb);tr.userData.sb=sb;$('tu').addEventListener('change',e=>sb.visible=!e.target.checked)}
+// transmission line from switchyard
+{const T=[[8,-40],[45,-50],[25,-80],[5,-110],[-15,-140]],hs=T.map(([x,z],i)=>i?H(x,z):29);
+ T.forEach(([x,z],i)=>{if(!i)return;add(new THREE.ConeGeometry(1.1,10,4).translate(0,5,0),steel,x,hs[i],z);add(B(.3,.3,8),steel,x,hs[i]+8.5,z)});
+ [-3,0,3].forEach(o=>{const a=T.map(([x,z],i)=>new THREE.Vector3(x,hs[i]+(i?8.5:2.5),z+o));scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(a),new THREE.LineBasicMaterial({color:0x222222})))})}
+// jetty, boats, vehicles on crest
+add(B(2.2,.35,6),lite,-14,23.25,22.5,fl);
+[[-11.5,19.5],[-16.5,18]].forEach(([x,z])=>{add(B(1.5,.5,.7),M(0xf2f2f2),x,23.4,z,fl);add(B(.6,.4,.5),M(0x2f6fb5),x+.2,23.8,z,fl)});
+[[.5,-20,0xc0392b],[-.5,-9,0x2c3e50],[.5,3,0xf0f0f0],[-.5,14,0xe6b800],[.5,22,0x3b7cc4]].forEach(([x,z,c])=>add(B(.7,.45,1.4),M(c),x,26.5,z));
+// ---- hydrology engine (simplified, calibrated to the dashboard point 823.7 m = 69%)
+const SIM={clock:0,speed:3600,hist:[[0,823.7]],h2:[[0,0,1300,1296]]},S_MAX=3540,LMIN=740,LMAX=830,KC=Math.log(.69)/Math.log((823.7-LMIN)/(LMAX-LMIN));
+// assumed values: surcharge area above 830 m, crest level, crest length, catchment response and routing lag
+const FRL=830,CREST=839.5,CAP=845,A_SURCH=50,CREST_LEN=575,QB=1300,K_RUN=95,TAU=5400;
+const Sof=L=>L<=LMAX?S_MAX*Math.pow(Math.max(0,(L-LMIN)/(LMAX-LMIN)),KC):S_MAX+(L-LMAX)*A_SURCH,lvl=S=>S<=S_MAX?LMIN+(LMAX-LMIN)*Math.pow(Math.max(0,S)/S_MAX,1/KC):LMAX+(S-S_MAX)/A_SURCH;
+let JAM=false;
+const qGate=(L,o)=>(JAM||L<=815.4)?0:4*.62*10.5*(o/100*6)*Math.sqrt(19.62*(L-815.4)); // 4 gates, Cd .62, width 10.5 m, max lift 6 m, sill 815.4 m (assumed)
+const qOver=L=>L>CREST?1.7*CREST_LEN*Math.pow(L-CREST,1.5):0; // broad-crested weir flow over the dam top
+const BR={f:0}; // breach opening 0..1: gap width up to 150 m, invert lowering from the crest to 790 m (assumed)
+const qBreach=L=>{if(BR.f<=0)return 0;const inv=CREST-BR.f*(CREST-790),H=Math.max(0,L-inv);return 1.7*BR.f*150*Math.pow(H,1.5)};
+const qOut=(L,o)=>qGate(L,o)+qOver(L)+qBreach(L);
+const RATE={clear:0,cloudy:0,rain:40,storm:70,snow:0,fog:0,cloudburst:150},BURST={on:false,t0:0,dur:36000,peak:120};
+const burstProfile=t=>{if(!BURST.on)return 0;const x=(t-BURST.t0)/BURST.dur;return x<0||x>1?0:x<.3?x/.3:(1-x)/.7};
+const rainAt=t=>Math.max(RATE[ST.type]*ST.int,BURST.peak*burstProfile(t));
+const targetQ=t=>QB+K_RUN*rainAt(t);
+const wy=L=>L<=FRL?23+(L-823.7)/10:23.63+(L-FRL)/(CREST-FRL)*2.77; // water height in the 3D scene (stretched above full level so overtopping is visible)
+function forecast(oo){const out=[],o=oo==null?num('go'):oo;let S=Sof(ST.level),L=ST.level,q=ST.inflow;for(let h=1;h<=24;h++){const t=SIM.clock+h*3600;q+=(targetQ(t)-q)*(1-Math.exp(-3600/TAU));S=Math.max(0,S+(q-qOut(L,o))*3600/1e6);L=Math.min(CAP,Math.max(805,lvl(S)));out.push(L)}return out}
+function advise(){for(let o=0;o<=100;o+=5){if(Math.max(...forecast(o))<=FRL-1)return{o,ok:true}}return{o:100,ok:false}}
+function drawChart(){const c=$('ch'),dpr=Math.min(devicePixelRatio,2),w=c.clientWidth||300,h=150;if(c.width!==Math.round(w*dpr)){c.width=Math.round(w*dpr);c.height=h*dpr}
+  const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  const hist=SIM.hist,fc=forecast(),t0=hist[0][0],tN=SIM.clock+24*3600,top=Math.max(...hist.map(p=>p[1]),...fc),vals=hist.map(p=>p[1]).concat(fc,[825],top>832?[CREST]:[]),lo=Math.min(...vals)-.6,hi=Math.max(...vals)+.6;
+  const X=t=>40+(t-t0)/(tN-t0||1)*(w-50),Y=v=>10+(hi-v)/(hi-lo)*(h-34);
+  g.font='11px Inter,sans-serif';g.lineWidth=1;g.strokeStyle='#e2e8f0';g.fillStyle='#64748b';
+  for(let i=0;i<=3;i++){const v=lo+(hi-lo)*i/3,y=Y(v);g.beginPath();g.moveTo(40,y);g.lineTo(w-6,y);g.stroke();g.fillText(v.toFixed(1),2,y+4)}
+  g.setLineDash([5,4]);g.strokeStyle='#f59e0b';g.beginPath();g.moveTo(40,Y(825));g.lineTo(w-6,Y(825));g.stroke();g.fillStyle='#b45309';g.fillText('Warning 825 m',w-92,Y(825)-4);
+  if(top>832){g.strokeStyle='#dc2626';g.beginPath();g.moveTo(40,Y(CREST));g.lineTo(w-6,Y(CREST));g.stroke();g.fillStyle='#b91c1c';g.fillText('Crest '+CREST+' m',w-92,Y(CREST)-4)}
+  g.strokeStyle='#60a5fa';g.beginPath();g.moveTo(X(SIM.clock),Y(ST.level));fc.forEach((v,i)=>g.lineTo(X(SIM.clock+(i+1)*3600),Y(v)));g.stroke();g.setLineDash([]);
+  g.strokeStyle='#2563eb';g.lineWidth=2;g.beginPath();hist.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.stroke();
+  g.fillStyle='#2563eb';g.beginPath();g.arc(X(SIM.clock),Y(ST.level),3.5,0,6.3);g.fill();g.fillStyle='#64748b';g.fillText('simulated level',42,h-6);g.fillText('next 24 h',Math.max(60,X(SIM.clock)+8),h-6)}
+function drawHydro(){const c=$('hy'),dpr=Math.min(devicePixelRatio,2),w=c.clientWidth||300,h=170;if(c.width!==Math.round(w*dpr)){c.width=Math.round(w*dpr);c.height=h*dpr}
+  const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);const d=SIM.h2;if(d.length<2)return;
+  const t0=d[0][0],t1=d[d.length-1][0],qm=Math.max(3000,...d.map(r=>Math.max(r[2],r[3])))*1.08,X=t=>40+(t-t0)/((t1-t0)||1)*(w-50),Y=q=>146-q/qm*96;
+  g.font='11px Inter,sans-serif';g.lineWidth=1;g.strokeStyle='#e2e8f0';g.fillStyle='#64748b';
+  for(let i=0;i<=2;i++){const q=qm*i/2,y=Y(q);g.beginPath();g.moveTo(40,y);g.lineTo(w-6,y);g.stroke();g.fillText(String(Math.round(q/100)*100),2,y+4)}
+  g.fillStyle='#93c5fd';const bw=Math.max(1,(w-50)/d.length);d.forEach(r=>{const bh=Math.min(36,r[1]/200*36);if(bh>.3)g.fillRect(X(r[0]),8,bw+.5,bh)});
+  g.setLineDash([5,4]);g.strokeStyle='#dc2626';g.beginPath();g.moveTo(40,Y(1200));g.lineTo(w-6,Y(1200));g.stroke();g.setLineDash([]);
+  g.fillStyle='#b91c1c';g.fillText('Downstream limit 1,200',w-128,Y(1200)-4);
+  const ln=(i,col)=>{g.strokeStyle=col;g.lineWidth=2;g.beginPath();d.forEach((r,k)=>k?g.lineTo(X(r[0]),Y(r[i])):g.moveTo(X(r[0]),Y(r[i])));g.stroke()};
+  ln(2,'#2563eb');ln(3,'#ea580c');
+  g.fillStyle='#64748b';g.fillText('rain (bars, top)',42,h-6);g.fillStyle='#2563eb';g.fillText('inflow',136,h-6);g.fillStyle='#ea580c';g.fillText('release, m³/s',178,h-6)}
+
+// ---- cloudburst cell: dark cloud mass, concentrated rain shaft, lightning
+const SC0={x:-270,z:-60},stormSp=[],stormG=new THREE.Group();scene.add(stormG);
+for(let i=0;i<30;i++){const a=Math.random()*6.28,rr=Math.random()*75,sp=new THREE.Sprite(new THREE.SpriteMaterial({map:ct,transparent:true,opacity:0,fog:false,depthWrite:false,color:0x3a4350}));sp.position.set(SC0.x+Math.cos(a)*rr,112+Math.random()*50,SC0.z+Math.sin(a)*rr);sp.scale.set(90+Math.random()*70,45+Math.random()*30,1);stormSp.push(sp);stormG.add(sp)}
+const BRN=5000,bpos=new Float32Array(BRN*6),bvel=new Float32Array(BRN);
+for(let i=0;i<BRN;i++){const a=Math.random()*6.28,rr=Math.sqrt(Math.random())*55,x=SC0.x+Math.cos(a)*rr,z=SC0.z+Math.sin(a)*rr,y=Math.random()*125;bpos.set([x,y,z,x,y-6,z],i*6);bvel[i]=110+Math.random()*60}
+const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(bpos,3));
+const brain=new THREE.LineSegments(bg,new THREE.LineBasicMaterial({color:0xa9c0d8,transparent:true,opacity:.6}));brain.frustumCulled=false;brain.visible=false;scene.add(brain);
+const bolt=new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({length:9},()=>new THREE.Vector3())),new THREE.LineBasicMaterial({color:0xf2f6ff,fog:false}));bolt.visible=false;bolt.frustumCulled=false;scene.add(bolt);
+function newBolt(){if(!ST.burst)return;const p=bolt.geometry.attributes.position,bx=SC0.x+(Math.random()-.5)*90,bz=SC0.z+(Math.random()-.5)*90;for(let i=0;i<9;i++)p.setXYZ(i,bx+(i?(Math.random()-.5)*14:0),115-i*5.5,bz+(i?(Math.random()-.5)*14:0));p.needsUpdate=true}
+function stormTick(dt){const mm=ST.mmh||0,on=ST.burst?1:0,k=Math.min(1,mm/100);
+  stormSp.forEach(sp=>{const t=(.2+.75*k)*on;sp.material.opacity+=(t-sp.material.opacity)*Math.min(1,dt*2)});
+  const n=Math.floor(BRN*Math.min(1,mm/120)*on);bg.setDrawRange(0,n*2);brain.visible=n>0;
+  if(n>0){for(let i=0;i<n;i++){let y=bpos[i*6+1]-bvel[i]*dt;if(y<0){y=125;const a=Math.random()*6.28,rr=Math.sqrt(Math.random())*55;bpos[i*6]=SC0.x+Math.cos(a)*rr;bpos[i*6+2]=SC0.z+Math.sin(a)*rr}bpos[i*6+1]=y;bpos[i*6+3]=bpos[i*6];bpos[i*6+4]=y-6;bpos[i*6+5]=bpos[i*6+2]}bg.attributes.position.needsUpdate=true;brain.material.opacity=.35+.4*k}}
+// ---- overflow: water sheet over the crest and down the downstream face, spray, debris, flooded river
+const PROF=[[1,26]].concat(pts.slice(3)),profY=x=>{if(x<=1)return 26;for(let i=1;i<PROF.length;i++)if(x<=PROF[i][0]){const a=PROF[i-1],b=PROF[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]||1)}return 0};
+const SHEETP=[[-3,26.2]].concat(PROF.map(p=>[p[0],p[1]+.2])),shV=[],shU=[],shI=[];let shL=0;
+SHEETP.forEach((p,i)=>{if(i)shL+=Math.hypot(p[0]-SHEETP[i-1][0],p[1]-SHEETP[i-1][1]);shV.push(p[0],p[1],-38,p[0],p[1],38);shU.push(0,shL/9,8,shL/9);if(i)shI.push(2*i-2,2*i-1,2*i,2*i-1,2*i+1,2*i)});
+const shG=new THREE.BufferGeometry();shG.setAttribute('position',new THREE.Float32BufferAttribute(shV,3));shG.setAttribute('uv',new THREE.Float32BufferAttribute(shU,2));shG.setIndex(shI);shG.computeVertexNormals();
+const owt=tex('#dff1f4',.5,1500,1,true),sheet=new THREE.Mesh(shG,new THREE.MeshPhongMaterial({map:owt,color:0xe9f6f8,transparent:true,opacity:0,shininess:90,side:THREE.DoubleSide,depthWrite:false}));sheet.visible=false;sheet.frustumCulled=false;scene.add(sheet);
+const OSN=700,op=new Float32Array(OSN*3),ov=new Float32Array(OSN*3),og=new THREE.BufferGeometry();og.setAttribute('position',new THREE.BufferAttribute(op,3));
+const osp=new THREE.Points(og,new THREE.PointsMaterial({map:ct,size:1.8,transparent:true,opacity:.8,depthWrite:false}));osp.frustumCulled=false;scene.add(osp);
+function oRespawn(i){const r=Math.random;op.set([1+r()*2,26.6,(r()-.5)*74],i*3);ov.set([3+r()*5,1+r()*3,(r()-.5)*2],i*3)}
+for(let i=0;i<OSN;i++){oRespawn(i);op[i*3+1]=-9}
+function overTick(dt){const n=ST.over>0?Math.max(40,Math.floor(OSN*Math.min(1,ST.over/1.5))):0;og.setDrawRange(0,n);osp.visible=n>0;
+  for(let i=0;i<n;i++){const x=op[i*3]+ov[i*3]*dt,y=op[i*3+1]+ov[i*3+1]*dt,z=op[i*3+2]+ov[i*3+2]*dt;ov[i*3+1]-=14*dt;if(y<profY(x)+.3||Math.random()<.01)oRespawn(i);else{op[i*3]=x;op[i*3+1]=y;op[i*3+2]=z}}og.attributes.position.needsUpdate=true}
+const debris=new THREE.Group();fl.add(debris);const logM=M(0x6b4a2b);
+for(let i=0;i<12;i++){const l=add(new THREE.CylinderGeometry(.3,.3,2.5+Math.random()*2,8).rotateZ(Math.PI/2),logM,-4-Math.random()*1.5,23.3+Math.random()*.8,38.6+Math.random()*12,debris);l.rotation.y=Math.random()*3}
+debris.visible=false;
+// ---- flood wave: advancing bore, turbulent muddy surface, foam, floating debris
+const FN=220,NC=9,FB=.3,fvv=new Float32Array((FN+1)*NC*3),fuv=[],fix=[],FLS=new Float32Array(FN+1).fill(FB),FL={xf:58,t:0,wet:false};
+for(let i=0;i<=FN;i++)for(let j=0;j<NC;j++){fuv.push(i*.12,j/(NC-1));if(i&&j)fix.push((i-1)*NC+j-1,(i-1)*NC+j,i*NC+j-1,(i-1)*NC+j,i*NC+j,i*NC+j-1)}
+const fgeo=new THREE.BufferGeometry();fgeo.setAttribute('position',new THREE.BufferAttribute(fvv,3));fgeo.setAttribute('uv',new THREE.Float32BufferAttribute(fuv,2));fgeo.setIndex(fix);
+const fwt=tex('#7a5c33',.4,1800,1,true),flood=new THREE.Mesh(fgeo,new THREE.MeshPhongMaterial({map:fwt,color:0xc9a46a,transparent:true,opacity:0,shininess:70,specular:0x7a6a50,depthWrite:false,side:THREE.DoubleSide}));flood.visible=false;flood.frustumCulled=false;scene.add(flood);
+const stageOf=q=>{const u=Math.pow(Math.max(0,(q-1000)/1000),.85)*.35;return FB+7.5*(1-Math.exp(-u/7.5))},hwOf=s=>4.6+(s-FB)/1.05+(s-FB)*.15;
+const stageAt=x=>{const f=(x-58)/242*FN,i=Math.max(0,Math.min(FN-1,Math.floor(f))),t=Math.min(1,Math.max(0,f-i));return FLS[i]+(FLS[i+1]-FLS[i])*t};
+const FPN=1400,fp=new Float32Array(FPN*3),fvl=new Float32Array(FPN*3),fpg=new THREE.BufferGeometry();fpg.setAttribute('position',new THREE.BufferAttribute(fp,3));
+const fps=new THREE.Points(fpg,new THREE.PointsMaterial({map:ct,size:2.8,transparent:true,opacity:.85,depthWrite:false,color:0xf4efe6}));fps.frustumCulled=false;fps.visible=false;scene.add(fps);
+function fSpawn(i){const r=Math.random,m=r();let x,z,y,vx,vy,vz;
+  if((ST.over>0||BR.f>.03)&&m<.3){x=60+r()*8;z=BR.f>.03?-12+(r()-.5)*(6+BR.f*18):(r()-.5)*40;y=.8;vx=(6+r()*12)*(1+BR.f*2);vy=(10+r()*18)*(1+BR.f);vz=(r()-.5)*8}
+  else if(m<.65){x=Math.max(58,FL.xf-r()*6);z=C(x)+(r()*2-1)*hwOf(stageAt(x));y=stageAt(x)+.3;vx=10+r()*20;vy=5+r()*12;vz=(r()-.5)*6}
+  else{x=58+r()*Math.max(1,FL.xf-58);z=C(x)+(r()*2-1)*hwOf(stageAt(x));y=stageAt(x)+.2;vx=6+r()*10;vy=2+r()*6;vz=(r()-.5)*4}
+  fp.set([x,y,z],i*3);fvl.set([vx,vy,vz],i*3)}
+for(let i=0;i<FPN;i++){fSpawn(i);fp[i*3+1]=-9}
+const LGN=70,lg=new THREE.InstancedMesh(new THREE.BoxGeometry(.28,.28,1.8),new THREE.MeshLambertMaterial({color:0x5a3f25}),LGN),lgS=[],dmo=new THREE.Object3D();
+for(let i=0;i<LGN;i++)lgS.push({x:58+Math.random()*20,o:Math.random()*2-1,v:.7+Math.random()*.6,r:Math.random()*6});
+lg.frustumCulled=false;scene.add(lg);
+const BZ=-12,bsU=[],bsI=[],bsV=new Float32Array(SHEETP.length*6);let bL=0;
+SHEETP.forEach((p,i)=>{if(i)bL+=Math.hypot(p[0]-SHEETP[i-1][0],p[1]-SHEETP[i-1][1]);bsU.push(0,bL/9,1,bL/9);if(i)bsI.push(2*i-2,2*i-1,2*i,2*i-1,2*i+1,2*i)});
+const bsG=new THREE.BufferGeometry();bsG.setAttribute('position',new THREE.BufferAttribute(bsV,3));bsG.setAttribute('uv',new THREE.Float32BufferAttribute(bsU,2));bsG.setIndex(bsI);
+const bwt=tex('#7d5f35',.45,1500,1,true),bsm=new THREE.Mesh(bsG,new THREE.MeshPhongMaterial({map:bwt,color:0xb08a52,transparent:true,opacity:.96,side:THREE.DoubleSide,shininess:40}));bsm.visible=false;bsm.frustumCulled=false;scene.add(bsm);
+function breachVis(){bsm.visible=BR.f>.02;if(!bsm.visible)return;const w=3+BR.f*17;SHEETP.forEach((p,i)=>bsV.set([p[0],p[1]+.5,BZ-w/2,p[0],p[1]+.5,BZ+w/2],i*6));bsG.attributes.position.needsUpdate=true;bsG.computeVertexNormals();bwt.offset.y-=.04}
+function floodTick(dt){breachVis();const q=ST.rel||0,I=Math.min(1.3,Math.max(0,(q-1200)/6000)),on=q>1300;FL.t+=dt;
+  if(on)FL.xf=Math.min(300,FL.xf+Math.min(140,25+q*.009)*dt);
+  let wet=false,mx=FB;
+  for(let i=0;i<=FN;i++){const x=58+242*i/FN,att=1-.25*(x-58)/242;let tg=FB;
+    if(on&&x<=FL.xf){const d=FL.xf-x,bore=d<14?1+.45*(1-d/14):1;tg=FB+(stageOf(q)-FB)*att*bore}
+    const s=FLS[i],k=tg>s?Math.min(1,dt*6):Math.min(1,dt*.8);FLS[i]=s+(tg-s)*k;if(FLS[i]>FB+.04)wet=true;if(FLS[i]>mx)mx=FLS[i]}
+  if(!on&&!wet)FL.xf=58;FL.wet=wet;flood.visible=wet;
+  if(wet){flood.material.opacity=Math.min(.93,.45+(mx-FB)*.35);const sp=6+q*.0006,amp0=.18;
+    for(let i=0;i<=FN;i++){const x=58+242*i/FN,s=FLS[i],hw=hwOf(s),amp=(s-FB)*amp0,cx=C(x);
+      for(let j=0;j<NC;j++){const sj=-1+2*j/(NC-1),ed=Math.abs(sj),w=Math.sin(x*.55-FL.t*sp+j*1.7)*Math.sin(j*2.3+FL.t*3.1+x*.2)*amp*(1-.3*ed);
+        fvv.set([x,s+w+(1-ed*ed)*(s-FB)*.12,cx+sj*hw],(i*NC+j)*3)}}
+    fgeo.attributes.position.needsUpdate=true;fgeo.computeVertexNormals()}
+  const nF=wet?Math.floor(FPN*Math.min(1,.2+I*1.1)):0;fpg.setDrawRange(0,nF);fps.visible=nF>0;
+  for(let i=0;i<nF;i++){const x=fp[i*3]+fvl[i*3]*dt,y=fp[i*3+1]+fvl[i*3+1]*dt,z=fp[i*3+2]+fvl[i*3+2]*dt;fvl[i*3+1]-=22*dt;
+    if(y<stageAt(x)||x>300||Math.random()<.01)fSpawn(i);else{fp[i*3]=x;fp[i*3+1]=y;fp[i*3+2]=z}}
+  if(nF>0)fpg.attributes.position.needsUpdate=true;
+  const vf=10+q*.004;
+  lgS.forEach((l,i)=>{let vis=wet&&l.x<=FL.xf;if(wet){l.x+=vf*l.v*dt;if(l.x>300)l.x=58+Math.random()*6}else l.x=58+Math.random()*20;
+    const s=stageAt(l.x);dmo.position.set(l.x,s+.12,C(l.x)+l.o*hwOf(s)*.8);dmo.rotation.set(Math.sin(FL.t*2+i)*.3,l.r+Math.sin(FL.t+i)*.3,Math.sin(FL.t*1.7+i)*.2);dmo.scale.setScalar(vis?1:.0001);dmo.updateMatrix();lg.setMatrixAt(i,dmo.matrix)});
+  lg.instanceMatrix.needsUpdate=true;
+  const b=$('fbn');if(wet&&on){b.style.display='block';b.textContent=(BR.f>.03?'DAM BREACH · ':'')+'FLOOD WAVE · front '+Math.round((FL.xf-58)/242*100)+'% down the valley · release '+q.toLocaleString()+' m³/s'}else b.style.display=wet?'block':'none';
+  if(wet&&!on)b.textContent='Flood receding'}
+const clrW=new THREE.Color(0xcfe6ee),mudW=new THREE.Color(0xb8a074);
+const TWN=['Rishikesh','Haridwar'],TWT=[6.7,8.8];
+function extras(rf,rel,qo,L){
+  water.material.color.copy(clrW).lerp(mudW,Math.min(.85,Math.max(0,(ST.inflow-1800)/6000)));
+  
+  sheet.visible=L>CREST;sheet.material.opacity=Math.min(.92,.45+.25*(L-CREST));debris.visible=JAM;
+  $('rnow').textContent=Math.round(rf)+' mm/h'+(rf>=100?' (cloudburst)':rf>=30?' (heavy)':'');$('rcum').textContent=Math.round(ST.qpk).toLocaleString()+' m³/s';
+  const m=CREST-L;$('crm').textContent=m>=0?m.toFixed(1)+' m below crest':(-m).toFixed(2)+' m over crest';
+  $('brv').textContent=BR.f>0?Math.round(BR.f*100)+'% open':'none';$('bpv').textContent=num('bp')+' mm/h';$('bdv').textContent=num('bd')+' h';
+  $('towns').innerHTML=TWN.map((n,i)=>{const a=TWT[i]*Math.sqrt(1300/Math.max(rel,1)),s=(L>CREST||rel>1200)?'danger':rel>900?'watch':'ok';return '<li><div class="tn"><b>'+n+'</b><small>Release arrives in '+a.toFixed(1)+' h · '+Math.round(rel/12)+'% of the 1,200 m³/s limit</small></div><span class="st '+s+'">'+(s==='ok'?'Safe':s==='watch'?'Watch':'Flood risk')+'</span></li>'}).join('');
+  drawHydro()}
+function resetRun(lv){SIM.hist=[[SIM.clock,lv]];SIM.h2=[[SIM.clock,0,QB,0]];ST.cum=0;ST.inflow=QB;ST.qpk=QB;BR.f=0;if(BURST.on){BURST.on=false;$('burst').textContent='⛈ Trigger cloudburst';$('burst').classList.remove('on')}}
+let prevCls='',prevOver=false,prevBre=false;const evl=[];
+function logE(m){evl.unshift([Math.floor(SIM.clock/3600),m]);if(evl.length>6)evl.pop();$('evl').innerHTML=evl.map(e=>'<li><time>T+'+e[0]+' h</time><span>'+e[1]+'</span></li>').join('')}
+// spray / jets at the gate outlets and the chute end
+const SPN=900,pp=new Float32Array(SPN*3),pv=new Float32Array(SPN*3);
+const sprg=new THREE.BufferGeometry();sprg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+const spray=new THREE.Points(sprg,new THREE.PointsMaterial({map:ct,size:1.5,transparent:true,opacity:.75,depthWrite:false}));spray.frustumCulled=false;scene.add(spray);
+function respawn(i){const r=Math.random;if(i%2){pp.set([94+(r()-.5)*8,.8,ZC(94)+(r()-.5)*6],i*3);pv.set([(r()-.5)*3,6+r()*7,(r()-.5)*5],i*3)}else{pp.set([4,20.2,44+(r()-.5)*11],i*3);pv.set([5+r()*4,2+r()*3,(r()-.5)*3],i*3)}}
+for(let i=0;i<SPN;i++){respawn(i);pp[i*3+1]=-9}
+let tour=false,tourI=0,tourT=0,fa=0,fc2=0;const TR=['up','spill','down','power','top'];
+// ---- climate + dashboard
+const RN=7000,rpos=new Float32Array(RN*6),rv=new Float32Array(RN);
+for(let i=0;i<RN;i++){const x=(Math.random()-.5)*360,y=Math.random()*160,z=(Math.random()-.5)*360;rpos.set([x,y,z,x,y-3.2,z],i*6);rv[i]=70+Math.random()*50}
+const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(rpos,3));
+const rain=new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0xbcd0e6,transparent:true,opacity:.55}));rain.frustumCulled=false;scene.add(rain);
+const SN=5000,spos=new Float32Array(SN*3),sv=new Float32Array(SN);
+for(let i=0;i<SN;i++){spos.set([(Math.random()-.5)*360,Math.random()*160,(Math.random()-.5)*360],i*3);sv[i]=7+Math.random()*8}
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(spos,3));
+const snow=new THREE.Points(sg,new THREE.PointsMaterial({map:ct,size:2.6,transparent:true,depthWrite:false,opacity:.95}));snow.frustumCulled=false;scene.add(snow);
+let tt=0;
+function tick(dt){tt+=dt;const w=ST.wind;stormTick(dt);
+  const nR=Math.floor(RN*ST.rain);rg.setDrawRange(0,nR*2);rain.visible=nR>0;
+  if(nR>0){const a=rpos;for(let i=0;i<nR;i++){let x=a[i*6]+w*dt*4,y=a[i*6+1]-rv[i]*dt,z=a[i*6+2];if(y<0){y=160;x=(Math.random()-.5)*360;z=(Math.random()-.5)*360}else if(x>180)x-=360;
+    a[i*6]=x;a[i*6+1]=y;a[i*6+2]=z;a[i*6+3]=x-w*.35;a[i*6+4]=y-3.2;a[i*6+5]=z}rg.attributes.position.needsUpdate=true;rain.position.set(tgt.x,0,tgt.z)}
+  const nS=Math.floor(SN*ST.snow);sg.setDrawRange(0,nS);snow.visible=nS>0;
+  if(nS>0){const a=spos;for(let i=0;i<nS;i++){let x=a[i*3]+(Math.sin(tt+i)*2+w*3)*dt,y=a[i*3+1]-sv[i]*dt,z=a[i*3+2]+Math.cos(tt*.8+i)*dt;if(y<0){y=160;x=(Math.random()-.5)*360;z=(Math.random()-.5)*360}else if(x>180)x-=360;
+    a[i*3]=x;a[i*3+1]=y;a[i*3+2]=z}sg.attributes.position.needsUpdate=true;snow.position.set(tgt.x,0,tgt.z)}
+  if((ST.type==='storm'&&Math.random()<.006)||(ST.burst&&ST.mmh>25&&Math.random()<.02)){flash=1;newBolt()}flash*=.86;hemi.intensity=hemiBase+flash*1.4;bolt.visible=flash>.4&&ST.burst;
+  if($('ar').checked){const ds=dt*SIM.speed,ns=Math.max(1,Math.ceil(ds/(BR.f>0?200:600))),hs=ds/ns;
+    for(let i=0;i<ns;i++){SIM.clock+=hs;ST.cum+=rainAt(SIM.clock)*hs/3600;ST.inflow+=(targetQ(SIM.clock)-ST.inflow)*(1-Math.exp(-hs/TAU));if(ST.inflow>ST.qpk)ST.qpk=ST.inflow;
+      if($('brk').checked&&(ST.level>CREST+.1||BR.f>.03))BR.f=Math.min(1,BR.f+(BR.f>.03?1/(2.5*3600):Math.max(0,ST.level-CREST-.1)/(2*3600))*hs);
+      ST.level=Math.max(BR.f>0?LMIN:805,Math.min(CAP,lvl(Sof(ST.level)+(ST.inflow-qOut(ST.level,num('go')))*hs/1e6)))}
+    if(BURST.on&&SIM.clock>BURST.t0+BURST.dur){BURST.on=false;logE('Cloudburst ended: peak inflow '+Math.round(ST.qpk).toLocaleString()+' m³/s');$('burst').textContent='⛈ Trigger cloudburst';$('burst').classList.remove('on')}
+    lvAcc+=dt;if(lvAcc>.25){lvAcc=0;SIM.hist.push([SIM.clock,ST.level]);SIM.h2.push([SIM.clock,ST.mmh,ST.inflow,ST.rel]);if(SIM.hist.length>160)SIM.hist.shift();if(SIM.h2.length>160)SIM.h2.shift();refresh()}}
+  const nP=Math.floor(SPN*ST.og*(spill.visible?1:0));sprg.setDrawRange(0,nP);
+  for(let i=0;i<nP;i++){const x=pp[i*3]+pv[i*3]*dt,y=pp[i*3+1]+pv[i*3+1]*dt,z=pp[i*3+2]+pv[i*3+2]*dt;pv[i*3+1]-=14*dt;
+    if(y<(i%2?.3:YC(x)+.4)||Math.random()<.004)respawn(i);else{pp[i*3]=x;pp[i*3+1]=y;pp[i*3+2]=z}}sprg.attributes.position.needsUpdate=true;
+  overTick(dt);floodTick(dt);turb.forEach(t=>t.rotation.y+=dt*(1.5+5*Math.max(0,(ST.level-805)/25)));
+  cloudSp.forEach(sp=>{sp.position.x+=ST.wind*dt*1.5;if(sp.position.x>520)sp.position.x=-520});
+  fa+=dt;fc2++;if(fa>.5){$('fps').textContent=Math.round(fc2/fa)+' fps';fa=0;fc2=0}
+  if(tour){tourT+=dt;if(tourT>6){tourT=0;const k=TR[tourI++%TR.length],ug=k==='power';auto=false;go=VW[k];if($('tu').checked!==ug){$('tu').checked=ug;$('tu').onchange({target:$('tu')})}}}}
+const W={clear:{c:0,r:0,s:0,f:0,w:3,t:16,n:'Clear'},cloudy:{c:.7,r:0,s:0,f:0,w:4,t:14,n:'Cloudy'},rain:{c:.8,r:1,s:0,f:.15,w:5,t:12,n:'Rain'},storm:{c:1,r:1,s:0,f:.3,w:9,t:11,n:'Storm'},cloudburst:{c:1,r:1,s:0,f:.35,w:8,t:10,n:'Cloudburst'},snow:{c:.8,r:0,s:1,f:.2,w:2,t:-2,n:'Snow'},fog:{c:.5,r:0,s:0,f:1,w:1,t:8,n:'Fog'}};
+const num=id=>+$(id).value,pad=n=>String(n).padStart(2,'0');
+function refresh(){
+  const k=W[ST.type];ST.t=num('tm');ST.temp=num('tc');ST.wind=num('wi');ST.int=num('wn')/100;
+  const rf=rainAt(SIM.clock),bOn=burstProfile(SIM.clock)>.02||ST.type==='cloudburst';ST.mmh=rf;ST.burst=bOn;ST.cloud=bOn?1:k.c;ST.rain=Math.min(1,Math.sqrt(rf/60));ST.snow=k.s*ST.int;ST.fog=Math.max(k.f*ST.int,bOn?.3*ST.rain:0);
+  if(!$('ar').checked)ST.inflow=targetQ(SIM.clock);
+  const L=ST.level,o=num('go'),qg=Math.round(qGate(L,o)),qo=Math.round(qOver(L)),qb=Math.round(qBreach(L)),rel=qg+qo+qb;ST.rel=rel;ST.over=L-CREST;
+  water.position.y=wy(L);fl.position.y=water.position.y-23;
+  const stor=Math.round(Sof(L)/S_MAX*100);
+  $('kLevel').textContent=L.toFixed(1);$('kStor').textContent=stor+'%';
+  $('lvv').textContent=L.toFixed(1)+' m';$('lv').value=L;$('inv').textContent=Math.round(ST.inflow).toLocaleString()+' m³/s · net '+(ST.inflow-rel>=0?'+':'')+Math.round(ST.inflow-rel).toLocaleString()+' m³/s'+(qo?' · over crest '+qo.toLocaleString():'');$('gov').textContent=JAM?'JAMMED · 0 m³/s':o+'% · '+qg.toLocaleString()+' m³/s';
+  const hh=Math.floor(ST.t),mm=Math.round((ST.t-hh)*60);
+  $('tmv').textContent=pad(hh%24)+':'+pad(mm);$('tcv').textContent=ST.temp+' °C';$('wiv').textContent=ST.wind+' / 10';$('wnv').textContent=Math.round(ST.int*100)+'%';
+  const ovr=L>CREST,bre=BR.f>.05,dng=ovr||bre||rel>1200||L>825,wat=!dng&&(rel>900||L>822||rf>=30),cls=(ovr||bre)?'over':dng?'danger':wat?'watch':'ok',el=$('alert');
+  const li=[];
+  if(bre)li.push('Embankment breach is '+Math.round(BR.f*100)+'% open and releasing '+qb.toLocaleString()+' m³/s. The reservoir is draining into the valley.');
+  if(ovr)li.push('Water is flowing over the dam crest: '+(L-CREST).toFixed(2)+' m deep, '+qo.toLocaleString()+' m³/s. Overtopping can erode an embankment dam.');
+  if(rel>1200){li.push('Release '+rel.toLocaleString()+' m³/s is above the downstream danger flow (1,200 m³/s).','Release reaches the flood limit at Rishikesh (1,200 m³/s). Water arrives in '+(6.7*Math.sqrt(1300/rel)).toFixed(1)+' h.','Release reaches the flood limit at Haridwar (1,200 m³/s). Water arrives in '+(8.8*Math.sqrt(1300/rel)).toFixed(1)+' h.')}
+  if(JAM)li.push('Spillway gates are jammed by debris: no controlled release.');
+  if(L>FRL&&!ovr)li.push('Reservoir level '+L.toFixed(1)+' m is above full reservoir level (830 m): surcharge space is being used.');else if(L>825&&!ovr)li.push('Reservoir level '+L.toFixed(1)+' m is above the warning threshold (825 m).');
+  if(rf>=100)li.push('Cloudburst-level rain: '+Math.round(rf)+' mm/h. Inflow has reached '+Math.round(ST.inflow).toLocaleString()+' m³/s.');else if(rf>=30)li.push('Heavy rainfall ('+Math.round(rf)+' mm/h): inflow is raising the reservoir level.');
+  const fc=forecast(),pk=Math.max(...fc),ti=fc.findIndex(v=>v>CREST);let adv='';
+  if(!ovr&&ti>=0)li.push('Forecast: water reaches the crest in about '+(ti+1)+' h at this gate setting.');
+  if(!ovr&&(pk>827||rf>=30)){if(JAM)adv='the gates are jammed. Clear the debris and use the shaft spillways and intermediate outlets to release water.';else{const a=advise(),qa=Math.round(qGate(L,a.o));adv=a.ok?(a.o<=o?'the current gate opening ('+o+'%) keeps the 24 h peak below 829 m.':'raise the spillway gate opening to at least '+a.o+'% (about '+qa.toLocaleString()+' m³/s) to keep the 24 h peak below 829 m.'+(qa>1200?' That release is above the downstream limit, so warn Rishikesh and Haridwar before opening.':'')):'even a fully open spillway (about '+qa.toLocaleString()+' m³/s) cannot hold the level. Open every outlet and warn the downstream settlements now.'}}
+  el.className='alert '+cls;if(cls!==prevCls){if(prevCls)logE('Status '+cls.toUpperCase()+': level '+L.toFixed(1)+' m, release '+rel.toLocaleString()+' m³/s');prevCls=cls}
+  if(bre!==prevBre){logE(bre?'DAM BREACH started':'Breach ended');prevBre=bre}
+  if(ovr!==prevOver){logE(ovr?'OVERTOPPING: water is over the crest':'Overtopping stopped');prevOver=ovr}
+  const head=bre?'<h3>DAM BREACH: the embankment is failing</h3><p>Evacuate Rishikesh, Haridwar and every settlement along the river now. Alert the disaster-management centre.</p>':ovr?'<h3>OVERFLOW: water is over the dam crest</h3><p>Evacuate the downstream settlements now. Alert the disaster-management centre.</p>':dng?'<h3>River network alert: Danger</h3><p>Call the senior engineer now. Warn the settlements. Follow the emergency plan.</p>':wat?'<h3>River network alert: Watch</h3><p>Prepare to reduce the gate release and keep watching the level.</p>':'<h3>River network: Normal</h3><p>Release and reservoir level are within limits.</p>';
+  el.innerHTML=head+(adv?'<p><b>Advice:</b> '+adv+'</p>':'')+(li.length?'<ul>'+li.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+(cls!=='ok'?'<small>Simulated from the sliders</small>':'');
+  const bd=$('badge');bd.className='badge '+cls;bd.textContent=cls==='over'?(bre?'BREACH':'OVERFLOW'):cls==='danger'?'DANGER':cls==='watch'?'WATCH':'NORMAL';
+  $('hud').textContent=pad(hh%24)+':'+pad(mm)+' · '+(ST.burst&&ST.type!=='cloudburst'?'Cloudburst':k.n)+(rf>=1?' '+Math.round(rf)+' mm/h':'')+' · '+ST.temp+' °C · wind '+ST.wind;
+  terrain.material.color.setScalar(1-.22*ST.rain);extras(rf,rel,qo,L);
+  updateSky();applySnow(Math.max(8,75+ST.temp*3.6-30*ST.snow));drawChart();}
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ST.type=b.dataset.w;const k=W[ST.type];$('wi').value=k.w;$('tc').value=k.t;logE('Weather set to '+k.n);
+  document.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('on',x===b));refresh()});
+['go','wn','tm','tc','wi','bp','bd'].forEach(id=>$(id).addEventListener('input',refresh));$('lv').addEventListener('input',()=>{ST.level=num('lv');refresh()});
+refresh();
+$('tour').onclick=()=>{tour=!tour;tourT=99;$('tour').classList.toggle('on',tour)};
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{SIM.speed=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',x===b))});
+const SC={normal:{w:'clear',lv:823.7,go:65,tm:11,wn:60},flood:{w:'storm',lv:822,go:35,tm:16,wn:100}};
+document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const c=SC[b.dataset.sc],k=W[c.w];ST.type=c.w;ST.level=c.lv;$('go').value=c.go;$('tm').value=c.tm;$('wn').value=c.wn;$('wi').value=k.w;$('tc').value=k.t;
+  resetRun(c.lv);document.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('on',x.dataset.w===c.w));logE('Scenario: '+b.textContent);refresh()});
+$('go').addEventListener('change',()=>logE('Gate opening set to '+$('go').value+'%'));
+function startBurst(){BURST.on=true;BURST.t0=SIM.clock;BURST.peak=num('bp');BURST.dur=num('bd')*3600;$('ar').checked=true;ST.cum=0;ST.qpk=ST.inflow;logE('Cloudburst over the catchment: peak '+BURST.peak+' mm/h for '+num('bd')+' h');$('burst').textContent='✕ Cancel cloudburst';$('burst').classList.add('on');refresh()}
+$('burst').onclick=()=>{if(BURST.on){BURST.on=false;logE('Cloudburst cancelled');$('burst').textContent='⛈ Trigger cloudburst';$('burst').classList.remove('on');refresh()}else startBurst()};
+$('jm').onchange=e=>{JAM=e.target.checked;logE(JAM?'Spillway gates JAMMED by debris':'Spillway gates cleared');refresh()};
+function resetAll(){
+  BURST.on=false;JAM=false;BR.f=0;ST.type='clear';ST.level=823.7;ST.inflow=QB;ST.qpk=QB;ST.cum=0;ST.mmh=0;flash=0;
+  SIM.clock=0;SIM.speed=3600;SIM.hist=[[0,823.7]];SIM.h2=[[0,0,QB,0]];
+  const v={lv:823.7,go:65,wn:60,tm:11,tc:16,wi:3,bp:120,bd:10};Object.keys(v).forEach(k=>$(k).value=v[k]);
+  $('ar').checked=true;$('jm').checked=false;$('brk').checked=true;
+  ['tw','ts','tp','tl'].forEach(id=>$(id).checked=true);$('tu').checked=false;['tw','ts','tp','tu'].forEach(id=>$(id).onchange({target:$(id)}));
+  document.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('on',x.dataset.w==='clear'));
+  document.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',+x.dataset.sp===3600));
+  FLS.fill(FB);FL.xf=58;FL.wet=false;flood.visible=false;$('fbn').style.display='none';
+  $('burst').textContent='⛈ Trigger cloudburst';$('burst').classList.remove('on');
+  tour=false;$('tour').classList.remove('on');reset();
+  evl.length=0;prevCls='';prevOver=false;prevBre=false;logE('Model reset to the starting state');refresh()}
+$('rst').onclick=resetAll;
+$('brk').onchange=e=>logE(e.target.checked?'Breach mode on: overtopping can erode the dam':'Breach mode off');
+$('drill').onclick=()=>{$('brk').checked=true;ST.type='cloudy';ST.level=829.5;$('go').value=20;$('jm').checked=true;JAM=true;$('bp').value=200;$('bd').value=18;$('wn').value=60;$('wi').value=8;$('tc').value=10;$('tm').value=15;SIM.speed=3600;
+  document.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',+x.dataset.sp===3600));document.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('on',x.dataset.w==='cloudy'));
+  resetRun(ST.level);logE('Overflow drill: level 829.5 m, gates jammed, beyond-design cloudburst 200 mm/h for 18 h');startBurst()};
+const trN=tr.count,sbN=tr.userData.sb.count;
+function setQ(q){renderer.setPixelRatio(Math.min(devicePixelRatio,[1,1.5,2][q]));const sz=[1024,2048,4096][q];if(sun.shadow.mapSize.x!==sz){sun.shadow.mapSize.set(sz,sz);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
+  tr.count=Math.floor(trN*[.3,.7,1][q]);tr.userData.sb.count=Math.floor(sbN*[.3,.7,1][q]);size();document.querySelectorAll('[data-q]').forEach(b=>b.classList.toggle('on',+b.dataset.q===q))}
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>setQ(+b.dataset.q));
+logE('Simulation started');setQ(/Mobi/.test(navigator.userAgent)?1:2);
+// ---- labels
+const LB=[['Rock and earth-fill embankment',[-30,12,0]],['Crest road',[0,28,-18]],['Spillway gates (radial)',[0,40,44]],['Chute spillway',[45,10,40]],['Shaft spillway inlet',[-8,32,33]],
+  ['Intake towers',[-8,45,-39]],['Tehri Reservoir',[-90,24,10]],['Bhagirathi River',[140,1,C(140)]],['Zig-zag access roads',[24,13,0]],['Impervious clay core',[0,12,0],1],['Underground powerhouse',[80,10,-22],1],['Penstocks',[35,14,-24],1],['Storm cell (cloudburst)',[-270,150,-60],0,()=>ST.burst],['Water over the crest',[0,31,0],0,()=>ST.over>0],['Flood wave',[170,10,C(170)],0,()=>FL.wet]];
+const lbs=LB.map(l=>{const d=document.createElement('div');d.className='lb';d.textContent=l[0];stage.appendChild(d);return{d,p:new THREE.Vector3(...l[1]),ug:!!l[2],cond:l[3]}});
+// ---- controls
+$('tw').onchange=e=>water.visible=e.target.checked;$('ts').onchange=e=>spill.visible=e.target.checked;$('tp').onchange=e=>pw.visible=e.target.checked;
+$('tu').onchange=e=>{const g=e.target.checked;[[terrain,.2],[dam,.28]].forEach(([o,v])=>{o.material.opacity=g?v:1;o.material.depthWrite=!g});water.material.opacity=g?.4:.9;tr.visible=!g};
+const tgt=new THREE.Vector3(0,12,10),home={th:Math.PI-.6,ph:1.05,r:230};let th,ph,r,auto=true;
+function reset(){({th,ph,r}=home);auto=true;go=null;tgt.set(0,12,10)}reset();$('rs').onclick=reset;
+function place(){camera.position.set(tgt.x+r*Math.sin(ph)*Math.cos(th),Math.max(3,tgt.y+r*Math.cos(ph)),tgt.z+r*Math.sin(ph)*Math.sin(th));camera.lookAt(tgt)}
+const ptr=new Map();let pd=0;
+cv.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,[e.clientX,e.clientY]);auto=false;go=null;tour=false;$('tour').classList.remove('on');cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{const o=ptr.get(e.pointerId);if(!o)return;ptr.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptr.size===1){th-=(e.clientX-o[0])*.006;ph=Math.min(1.5,Math.max(.05,ph-(e.clientY-o[1])*.006))}
+  else if(ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)r=Math.min(520,Math.max(40,r*pd/d));pd=d}});
+const up=e=>{ptr.delete(e.pointerId);pd=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();r=Math.min(520,Math.max(40,r*(1+e.deltaY*.001)))},{passive:false});
+function size(){const w=stage.clientWidth||1,h=stage.clientHeight||1;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+new ResizeObserver(size).observe(stage);size();
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,v3=new THREE.Vector3();
+let lastT=performance.now();(function loop(){requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.05,(now-lastT)/1000);lastT=now;tick(dt);if(go){const d=((go[0]-th+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;th+=d*.07;ph+=(go[1]-ph)*.07;r+=(go[2]-r)*.07;tgt.x+=(go[3][0]-tgt.x)*.07;tgt.y+=(go[3][1]-tgt.y)*.07;tgt.z+=(go[3][2]-tgt.z)*.07}else if(auto&&!calm)th+=.0010;
+  gv+=(23+(+$('go').value/100)*6-gv)*(1-Math.exp(-dt*2.5));const o=JAM?0:(gv-23)/6;ST.og=o;gates.forEach(g=>g.position.y=gv);cw.visible=o>.03&&spill.visible;cw.material.opacity=.45+.5*o;foam.visible=o>.03&&spill.visible;foam.material.opacity=.85*o;
+  if(!calm){wt.offset.x+=.00025;cwt.offset.x-=.004+.03*o;rt.offset.x-=.002;owt.offset.y-=.025;fwt.offset.x-=.012+ST.rel*.00002}
+  place();{const mg=Math.min(1,Math.max(0,(ST.rel-3000)/12000)+(ST.over>0?.3:0));if(mg>0&&!calm){const a=mg*r*.004;camera.position.x+=(Math.random()-.5)*a;camera.position.y+=(Math.random()-.5)*a}}renderer.render(scene,camera);
+  const on=$('tl').checked,ug=$('tu').checked;
+  lbs.forEach(l=>{v3.copy(l.p).project(camera);const vis=on&&v3.z<1&&Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1.05&&(!l.ug||ug)&&(!l.cond||l.cond());l.d.style.display=vis?'block':'none';
+    if(vis)l.d.style.transform=`translate(${(v3.x*.5+.5)*stage.clientWidth}px,${(-v3.y*.5+.5)*stage.clientHeight}px) translate(-50%,-120%)`})})();
+</script>
+</body>
+</html>

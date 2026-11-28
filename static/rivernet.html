@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRAVAH AI — River Network</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        sidebar: {
+                            DEFAULT: '#0b1120',
+                            hover: '#1e293b',
+                            border: '#1e293b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Charting Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* --- Custom Scrollbars --- */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .sidebar-scroll::-webkit-scrollbar-thumb { background: #334155; }
+        .sidebar-scroll::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+        @keyframes kenBurns {
+            0% { transform: scale(1) translate(0, 0); }
+            50% { transform: scale(1.08) translate(-1%, 1%); }
+            100% { transform: scale(1) translate(0, 0); }
+        }
+        .animate-ken-burns { animation: kenBurns 30s ease-in-out infinite alternate; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-enter { animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
+
+        @keyframes softPulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        .animate-soft-pulse { animation: softPulse 2s infinite; }
+
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+        .delay-400 { animation-delay: 0.4s; }
+        .delay-500 { animation-delay: 0.5s; }
+        .delay-600 { animation-delay: 0.6s; }
+
+        @keyframes alertPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(220,38,38,.5); } 50% { box-shadow: 0 0 0 10px rgba(220,38,38,0); } }
+        .alert-pulse { animation: alertPulse 1.4s infinite; }
+        @media (prefers-reduced-motion: reduce) { .alert-pulse { animation: none; } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 h-screen flex overflow-hidden antialiased">
+
+    <!-- SIDEBAR -->
+    <aside class="w-[260px] bg-sidebar text-slate-300 flex flex-col h-full shrink-0 border-r border-sidebar-border z-20">
+        <div class="h-16 flex items-center px-6 border-b border-sidebar-border">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="navTo('home')" title="Back to home">
+                <svg width="36" height="36" viewBox="0 0 120 120" role="img" aria-label="Pravah AI logo" xmlns="http://www.w3.org/2000/svg" class="shrink-0"><defs><linearGradient id="pgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b3d66"/><stop offset="1" stop-color="#0e8fb3"/></linearGradient><clipPath id="pcd"><rect x="4" y="4" width="112" height="112" rx="30"/></clipPath></defs><rect x="4" y="4" width="112" height="112" rx="30" fill="url(#pgd)"/><g clip-path="url(#pcd)"><g fill="none" stroke-linecap="round" stroke-width="6"><path d="M-30 92q10-9 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#7fd4f2" opacity=".95"/><path d="M-30 104q10-9 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#bfe9f8" opacity=".6"/></g></g><path d="M40 26v50" stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M45 31h17a17 17 0 0 1 0 34H45" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M62 40c0 0-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11Z" fill="#29b6e8"/><path d="M82 30l8-8m0 0h-6m6 0v6" stroke="#7fd4f2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".9"/></svg>
+                <div>
+                    <h1 class="text-white font-bold text-[15px] tracking-wide leading-tight">PRAVAH AI</h1>
+                    <p class="text-[9px] text-slate-400 font-medium tracking-[0.1em] uppercase mt-0.5">Predict • Protect • Preserve</p>
+                </div>
+            </div>
+        </div>
+        
+        <nav class="flex-1 py-6 px-3 space-y-1 overflow-y-auto sidebar-scroll">
+            <a href="dashboard.html" onclick="navTo('dashboard',event)" class="flex items-center gap-3 px-3 py-2.5 text-slate-400 hover:text-white hover:bg-sidebar-hover rounded-md text-[13px] font-medium transition-colors">
+                <i data-lucide="layout-dashboard" class="w-[18px] h-[18px]"></i>
+                Overview
+            </a>
+            <a href="res.html" onclick="navTo('res', event)" class="flex items-center gap-3 px-3 py-2.5 text-slate-400 hover:text-white hover:bg-sidebar-hover rounded-md text-[13px] font-medium transition-colors">
+                <i data-lucide="database" class="w-[18px] h-[18px]"></i>
+                Reservoir
+            </a>
+            <a href="rivernet.html" onclick="navTo('rivernet', event)" class="flex items-center gap-3 px-3 py-2.5 bg-blue-600/10 text-blue-400 border-l-2 border-blue-500 rounded-r-md text-[13px] font-medium transition-colors">
+                <i data-lucide="network" class="w-[18px] h-[18px]"></i>
+                River Network
+            </a>
+            <a href="frcst.html" onclick="navTo('frcst', event)" class="flex items-center gap-3 px-3 py-2.5 text-slate-400 hover:text-white hover:bg-sidebar-hover rounded-md text-[13px] font-medium transition-colors">
+                <i data-lucide="trending-up" class="w-[18px] h-[18px]"></i>
+                Forecast
+            </a>
+            <a href="gr.html" onclick="navTo('gr', event)" class="flex items-center gap-3 px-3 py-2.5 text-slate-400 hover:text-white hover:bg-sidebar-hover rounded-md text-[13px] font-medium transition-colors">
+                <i data-lucide="bar-chart-2" class="w-[18px] h-[18px]"></i>
+                Gate Recommendation
+            </a>
+            <a href="ds.html" onclick="navTo('ds', event)" class="flex items-center gap-3 px-3 py-2.5 text-slate-400 hover:text-white hover:bg-sidebar-hover rounded-md text-[13px] font-medium transition-colors">
+                <i data-lucide="layers" class="w-[18px] h-[18px]"></i>
+                Data Source
+            </a>
+            <a href="el.html" onclick="navTo('el', event)" class="flex items-center gap-3 px-3 py-2.5 text-slate-400 hover:text-white hover:bg-sidebar-hover rounded-md text-[13px] font-medium transition-colors">
+                <i data-lucide="file-text" class="w-[18px] h-[18px]"></i>
+                Event Log
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-sidebar-border bg-sidebar/50">
+            <div class="bg-slate-800/40 rounded-lg p-3 border border-slate-700/50">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <div class="w-2 h-2 rounded-full bg-emerald-500 animate-soft-pulse"></div>
+                    <span class="text-[11px] font-medium text-slate-300">System Online</span>
+                </div>
+                <p id="live-time-sidebar" class="text-[10px] text-slate-500 mb-3 font-medium">Last updated: --</p>
+                <div class="flex items-center justify-between text-[10px] text-slate-500 font-medium">
+                    <span>PRAVAH AI</span>
+                    <span>Version 1.0.0</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-1 flex flex-col h-full min-w-0 bg-[#f8fafc]">
+        
+        <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6 shrink-0 z-10">
+            <div class="flex items-center gap-3 text-[13px]">
+                <div class="flex items-center gap-1.5 text-slate-800 font-semibold">
+                    <i data-lucide="map-pin" class="w-4 h-4 text-slate-500"></i>
+                    <span id="hdr-name">Tehri Dam</span>
+                </div>
+                <div class="w-px h-4 bg-slate-300"></div>
+                <span class="text-slate-500 font-medium" id="hdr-id">Uttarakhand</span>
+            </div>
+            
+            <div class="flex items-center gap-5">
+                <div onclick="navTo('form')" title="Edit dam setup" class="flex items-center gap-2 px-3 py-1.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-full text-[11px] font-semibold cursor-pointer hover:bg-blue-100 transition-colors">
+                    <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+                    Simulation Mode
+                </div>
+                
+                <div id="live-time-top" class="flex items-center gap-2 text-[13px] text-slate-600 font-medium">
+                    <i data-lucide="clock" class="w-4 h-4 text-slate-400"></i>
+                    <span>--</span>
+                </div>
+                
+                <div class="flex items-center gap-3 border-l border-slate-200 pl-5">
+                    <button onclick="navTo('form')" title="Edit dam setup" class="text-slate-400 hover:text-slate-600 transition-colors focus:outline-none">
+                        <i data-lucide="settings" class="w-[18px] h-[18px]"></i>
+                    </button>
+                    <button class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-200 transition-colors focus:outline-none">
+                        <i data-lucide="user" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-6 scroll-smooth">
+            <div id="view-river" class="max-w-[1600px] mx-auto space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-[22px] font-bold text-slate-800 tracking-tight">River Network</h2>
+                        <p class="text-[13px] text-slate-500 font-medium"><span id="rn-river">Bhagirathi</span> river system around <span id="rn-name">the dam</span></p>
+                    </div>
+                    <span id="rn-chip" class="px-3 py-1 rounded-full border text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border-emerald-200">Safe</span>
+                </div>
+
+                <!-- ALERT BANNER -->
+                <div id="rn-alert" role="alert" aria-live="assertive" class="rounded-xl border-2 p-4 border-emerald-300 bg-emerald-50 text-emerald-900 z-30">
+                    <div class="flex flex-wrap items-start gap-3">
+                        <div id="al-icon" class="w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-lg font-bold bg-emerald-200 text-emerald-800">✔</div>
+                        <div class="flex-1 min-w-[220px]">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <p id="al-title" class="text-[16px] font-bold">All normal</p>
+                                <span id="al-level" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border border-current">Level 0 of 3</span>
+                            </div>
+                            <p id="al-action" class="text-[13px] font-semibold mt-0.5"></p>
+                            <ul id="al-reasons" class="mt-2 space-y-1 text-[12px] font-medium list-disc pl-4"></ul>
+                            <p id="al-warn" class="hidden mt-2 text-[12px] font-bold"></p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="al-stop" class="hidden text-[11px] font-bold border border-red-700 bg-red-700 text-white rounded-full px-3 py-1 hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">Stop alarm</button>
+                            <span id="al-audio-status" class="text-[11px] font-medium" aria-live="polite"></span>
+                        </div>
+                    </div>
+                    <p class="mt-2 text-[11px] font-medium">At Danger, the alarm plays continuously. Click Stop alarm to silence it.</p>
+                </div>
+                <!-- 1. Upstream river flow -->
+                <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-5" id="rn-s1">
+                    <h3 class="font-semibold text-slate-800 text-[15px] flex items-center gap-2"><i data-lucide="arrow-down-to-line" class="w-[18px] h-[18px] text-cyan-600"></i>1. Upstream river flow</h3><p class="text-[11px] text-slate-400 font-medium mt-1 mb-4">Water coming into the reservoir. Inflow comes from your setup form; the extra flow from rain comes from section 3.</p>
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Inflow now</p><p class="mt-1 text-[18px] font-bold text-slate-800 tracking-tight" id="up-in">--</p></div>
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Extra flow from rain</p><p class="mt-1 text-[18px] font-bold text-slate-800 tracking-tight" id="up-rain">--</p></div>
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Expected inflow</p><p class="mt-1 text-[18px] font-bold text-slate-800 tracking-tight" id="up-exp">--</p></div>
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Max design flood</p><p class="mt-1 text-[18px] font-bold text-slate-800 tracking-tight" id="up-flood">--</p></div>
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Runoff rate</p><p class="mt-1 text-[18px] font-bold text-slate-800 tracking-tight" id="up-rate">--</p></div>
+                    </div>
+                    <div class="mt-4">
+                        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1"><span>Expected inflow against max design flood</span><span id="up-pct">0%</span></div>
+                        <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden flex"><div id="up-bar1" class="h-full bg-cyan-500"></div><div id="up-bar2" class="h-full bg-blue-300"></div></div>
+                        <div class="flex gap-4 mt-1 text-[10px] font-medium text-slate-500"><span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-cyan-500"></span>Inflow now</span><span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-blue-300"></span>Extra from rain</span></div>
+                    </div>
+                    <p id="up-note" class="mt-3 text-[12px] font-medium text-slate-600"></p>
+                </section>
+
+                <!-- 2. Downstream river flow -->
+                <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-5" id="rn-s2">
+                    <h3 class="font-semibold text-slate-800 text-[15px] flex items-center gap-2"><i data-lucide="arrow-up-from-line" class="w-[18px] h-[18px] text-orange-500"></i>2. Downstream river flow</h3><p class="text-[11px] text-slate-400 font-medium mt-1 mb-4">What the dam releases into the river, against the downstream limits from your setup form.</p>
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-5">
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Release now</p><p class="mt-1 text-[18px] font-bold text-slate-800 tracking-tight" id="rn-out">--</p></div>
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Max gated discharge</p><p class="mt-1 text-[18px] font-bold text-slate-800 tracking-tight" id="rn-maxq">--</p></div>
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Downstream warning flow</p><p class="mt-1 text-[18px] font-bold text-slate-800 tracking-tight" id="rn-warn">--</p></div>
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Downstream danger flow</p><p class="mt-1 text-[18px] font-bold text-slate-800 tracking-tight" id="rn-dang">--</p></div>
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Release status</p><p class="mt-1 text-[18px] font-bold text-slate-800 tracking-tight" id="rn-level">--</p></div>
+                    </div>
+                    <div class="relative h-5 rounded-full overflow-hidden flex bg-slate-100" id="rn-scale"></div>
+                    <div class="relative mt-1" id="rn-ticks"></div>
+                    <div class="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label for="rn-slider" class="text-[13px] font-semibold text-blue-900">Try a release: <span id="rn-sval" class="font-bold">0</span> m³/s</label>
+                            <button type="button" id="rn-reset" class="text-[12px] font-semibold text-blue-700 hover:text-blue-900">Back to current release</button>
+                        </div>
+                        <input id="rn-slider" type="range" min="0" max="5400" step="50" value="0" class="w-full mt-2 accent-blue-600">
+                        <p id="rn-sresult" class="mt-1 text-[12px] font-medium text-blue-900"></p>
+                    </div>
+                </section>
+
+                <!-- 3. Rainfall in catchment areas -->
+                <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-5" id="rn-s3">
+                    <h3 class="font-semibold text-slate-800 text-[15px] flex items-center gap-2"><i data-lucide="cloud-rain" class="w-[18px] h-[18px] text-blue-500"></i>3. Rainfall in catchment areas</h3><p class="text-[11px] text-slate-400 font-medium mt-1 mb-4">Enter the rain measured or forecast over each part of the catchment. Extra flow is a rough estimate: rain depth times area times a runoff share, spread over 6 hours.</p>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Catchment area</p><p class="mt-1 text-[18px] font-bold text-slate-800 tracking-tight" id="rf-area">--</p></div>
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Average rain (6 h)</p><p class="mt-1 text-[18px] font-bold text-slate-800 tracking-tight" id="rf-avg">--</p></div>
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Rain level</p><p class="mt-1 text-[18px] font-bold text-slate-800 tracking-tight" id="rf-cat">--</p></div>
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Extra flow from rain</p><p class="mt-1 text-[18px] font-bold text-slate-800 tracking-tight" id="rf-q">--</p></div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+                        <p class="text-[12px] font-semibold text-slate-600">Areas</p>
+                        <label class="flex items-center gap-2 text-[12px] font-medium text-slate-600">Runoff share
+                            <input id="rf-coef" type="number" min="0.05" max="1" step="0.05" value="0.4" class="w-20 h-9 px-3 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono"> (0 to 1)</label>
+                    </div>
+                    <div class="overflow-x-auto"><table class="w-full text-[12px]">
+                        <thead><tr class="text-left text-slate-500 border-b border-slate-200"><th class="py-2 font-semibold">Area</th><th class="py-2 font-semibold">Size (km²)</th><th class="py-2 font-semibold">Rain in 6 h (mm)</th><th class="py-2 font-semibold">Extra flow</th><th class="py-2"></th></tr></thead>
+                        <tbody id="rf-rows" class="text-slate-700 font-medium"></tbody>
+                    </table></div>
+                    <form id="rf-form" class="mt-4 flex flex-wrap items-end gap-3">
+                        <div class="space-y-1"><label class="text-[11px] font-semibold text-slate-500" for="rf-n">Area name</label><input id="rf-n" required class="block w-44 h-9 px-3 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm" placeholder="e.g. Upper catchment"></div>
+                        <div class="space-y-1"><label class="text-[11px] font-semibold text-slate-500" for="rf-a">Size (km²)</label><input id="rf-a" type="number" min="1" step="any" required class="block w-28 h-9 px-3 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="2000"></div>
+                        <div class="space-y-1"><label class="text-[11px] font-semibold text-slate-500" for="rf-r">Rain in 6 h (mm)</label><input id="rf-r" type="number" min="0" step="any" value="0" class="block w-28 h-9 px-3 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono"></div>
+                        <button class="h-9 px-4 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800">Add area</button>
+                        <button type="button" id="rf-clear" class="h-9 px-4 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">Reset to whole catchment</button>
+                    </form>
+                    <p class="mt-3 text-[11px] text-slate-400 font-medium">Rain levels are a simple guide for 6 hours: under 10 mm light, under 30 moderate, under 60 heavy, and 60 mm or more very heavy. Real forecasts should come from IMD or your rain gauges.</p>
+                </section>
+
+                <!-- 4. Downstream settlement exposure -->
+                <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-5" id="rn-s4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <h3 class="font-semibold text-slate-800 text-[15px] flex items-center gap-2"><i data-lucide="users" class="w-[18px] h-[18px] text-slate-600"></i>4. Downstream settlement exposure</h3><div class="mb-4"></div>
+                        <label class="flex items-center gap-2 text-[12px] font-medium text-slate-600">Flood wave speed
+                            <input id="rn-speed" type="number" min="1" step="any" value="12" class="w-20 h-9 px-3 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono"> km/h</label>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Settlements listed</p><p class="mt-1 text-[18px] font-bold text-slate-800 tracking-tight" id="ex-n">--</p></div>
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">People living there</p><p class="mt-1 text-[18px] font-bold text-slate-800 tracking-tight" id="ex-pop">--</p></div>
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">At flood risk now</p><p class="mt-1 text-[18px] font-bold text-slate-800 tracking-tight" id="ex-risk">--</p></div>
+                        <div class="rounded-lg bg-slate-50 border border-slate-200 p-3"><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">People exposed</p><p class="mt-1 text-[18px] font-bold text-slate-800 tracking-tight" id="ex-people">--</p></div>
+                    </div>
+                    <p id="rn-sample" class="hidden mb-3 text-[12px] font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3">These are sample settlements with the downstream danger flow as their flood limit and no population. Replace them with your real settlements, distances, limits and population.</p>
+                    <div class="overflow-x-auto"><table class="w-full text-[12px]">
+                        <thead><tr class="text-left text-slate-500 border-b border-slate-200"><th class="py-2 font-semibold">Settlement</th><th class="py-2 font-semibold">Distance</th><th class="py-2 font-semibold">Population</th><th class="py-2 font-semibold">Flood limit</th><th class="py-2 font-semibold">Water arrives in</th><th class="py-2 font-semibold">At tried release</th><th class="py-2"></th></tr></thead>
+                        <tbody id="rn-rows" class="text-slate-700 font-medium"></tbody>
+                    </table></div>
+                    <form id="rn-form" class="mt-4 flex flex-wrap items-end gap-3">
+                        <div class="space-y-1"><label class="text-[11px] font-semibold text-slate-500" for="rn-tn">Settlement name</label><input id="rn-tn" required class="block w-44 h-9 px-3 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm" placeholder="e.g. Rishikesh"></div>
+                        <div class="space-y-1"><label class="text-[11px] font-semibold text-slate-500" for="rn-td">Distance (km)</label><input id="rn-td" type="number" min="0" step="any" required class="block w-28 h-9 px-3 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="80"></div>
+                        <div class="space-y-1"><label class="text-[11px] font-semibold text-slate-500" for="rn-tp">Population</label><input id="rn-tp" type="number" min="0" step="1" class="block w-28 h-9 px-3 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="optional"></div>
+                        <div class="space-y-1"><label class="text-[11px] font-semibold text-slate-500" for="rn-tl">Flood limit (m³/s)</label><input id="rn-tl" type="number" min="1" step="any" required class="block w-32 h-9 px-3 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="1200"></div>
+                        <button class="h-9 px-4 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800">Add settlement</button>
+                        <button type="button" id="rn-clear" class="h-9 px-4 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">Reset to sample</button>
+                    </form>
+                    <p class="mt-3 text-[11px] text-slate-400 font-medium">Arrival time is distance divided by flood wave speed, a rough guide. Settlements are saved in this browser.</p>
+                </section>
+
+                <!-- 5. Potential flood-risk zones -->
+                <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-5" id="rn-s5">
+                    <h3 class="font-semibold text-slate-800 text-[15px] flex items-center gap-2"><i data-lucide="map" class="w-[18px] h-[18px] text-red-500"></i>5. Potential flood-risk zones</h3><p class="text-[11px] text-slate-400 font-medium mt-1 mb-4">Each stretch of river from the dam to a settlement is rated by the tried release against the flood limit of the settlement at its end.</p>
+                    <div id="rn-map" class="w-full overflow-x-auto"></div>
+                    <div class="flex flex-wrap gap-x-5 gap-y-1 mt-2 text-[11px] font-medium text-slate-600">
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:#10b981"></span>Low (under 60% of limit)</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:#eab308"></span>Moderate (60 to 80%)</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:#f97316"></span>High (80 to 100%)</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:#ef4444"></span>Severe (at or above limit)</span>
+                    </div>
+                    <div id="rn-zones" class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4"></div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- SCRIPTS -->
+    <script>
+        lucide.createIcons();
+
+        function updateISTClock() {
+            const now = new Date();
+            const options = { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+            const formatter = new Intl.DateTimeFormat('en-GB', options);
+            const parts = formatter.formatToParts(now);
+            const getPart = (type) => parts.find(p => p.type === type)?.value;
+            const day = getPart('day'), month = getPart('month'), year = getPart('year');
+            const hour = getPart('hour'), minute = getPart('minute'), second = getPart('second');
+            const dateStr = `${day} ${month} ${year}`;
+            const timeStr = `${hour}:${minute}:${second} IST`;
+            const topBar = document.getElementById('live-time-top');
+            if (topBar) topBar.innerHTML = `<i data-lucide="clock" class="w-4 h-4 text-slate-400"></i><span>${dateStr} ${timeStr}</span>`;
+            const sidebar = document.getElementById('live-time-sidebar');
+            if (sidebar) sidebar.textContent = `Last updated: ${dateStr}, ${hour}:${minute} IST`;
+        }
+        updateISTClock();
+        setInterval(updateISTClock, 1000);
+    </script>
+
+    <script>
+        function navTo(page, e) {
+            if (e) e.preventDefault();
+            if (window.parent !== window) window.parent.postMessage({ pravah: 'go', page: page }, '*');
+            else location.href = ({home:'index.html',dashboard:'dashboard.html',res:'res.html',rivernet:'rivernet.html',frcst:'frcst.html',gr:'gr.html',ds:'ds.html',el:'el.html',form:'form.html'})[page] || 'dashboard.html';
+        }
+        if (window.parent !== window) window.parent.postMessage({ pravah: 'page', page: 'rivernet' }, '*');
+    </script>
+
+    <script>
+        // RIVER NETWORK: upstream flow, downstream flow, catchment rainfall, settlement exposure, flood-risk zones
+        (function () {
+            const EX = {damName:'Tehri Dam', riverName:'Bhagirathi', initialInflow:'286', initialOutflow:'0', maxDischarge:'5400', downstreamWarning:'900', downstreamDanger:'1200', maxFloodVolume:'5400', catchmentArea:'7540', damId:'IND-UK-THR-001'};
+            let c = null; try { c = JSON.parse(localStorage.getItem('pravah_cfg_v1') || 'null'); } catch (e) {}
+            if (!c) c = EX;
+            const n = k => { const v = parseFloat(c[k]); return isNaN(v) ? null : v; };
+            const f = (v, d) => (v === null || v === undefined || isNaN(v)) ? '--' : v.toLocaleString('en-IN', { maximumFractionDigits: d === undefined ? 0 : d });
+            const $ = id => document.getElementById(id);
+            const inflow = n('initialInflow') || 0, out = n('initialOutflow') || 0, maxq = n('maxDischarge'), warn = n('downstreamWarning'),
+                  dang = n('downstreamDanger'), flood = n('maxFloodVolume'), catchA = n('catchmentArea');
+            $('rn-river').textContent = c.riverName || 'River'; $('rn-name').textContent = c.damName || 'the dam';
+            $('hdr-name').textContent = c.damName || 'Dam'; if (c.damId) $('hdr-id').textContent = c.damId;
+
+            // ---- saved state
+            let st = { speed: 12, coef: 0.4, areas: null, towns: null };
+            let persistenceError = '';
+            try { const sv = JSON.parse(localStorage.getItem('pravah_river_v1') || 'null'); if (sv && typeof sv === 'object') st = Object.assign(st, sv); } catch (e) { persistenceError = 'Could not restore the saved simulation: ' + e.message; }
+            const sampleTowns = () => [{ n: 'Rishikesh', d: 80, l: dang || 1200, p: null, s: 1 }, { n: 'Haridwar', d: 105, l: dang || 1200, p: null, s: 1 }];
+            const sampleAreas = () => [{ n: 'Whole catchment', a: catchA || 1000, r: 0 }];
+            if (!st.towns || !st.towns.length) st.towns = sampleTowns();
+            if (!st.areas || !st.areas.length) st.areas = sampleAreas();
+            let rel = Number.isFinite(Number(st.release)) ? Number(st.release) : out;
+            const save = () => {
+                st.release = rel;
+                try { localStorage.setItem('pravah_river_v1', JSON.stringify(st)); }
+                catch (e) { persistenceError = 'Could not save the simulation: ' + e.message; }
+            };
+
+            // ---- release scale (section 2)
+            const top = Math.max(maxq || 0, flood || 0, dang || 0, warn || 0, out, 1000);
+            const pc = v => Math.min(100, v / top * 100) + '%';
+            const w0 = warn !== null ? Math.min(100, warn / top * 100) : 100, d0 = dang !== null ? Math.min(100, dang / top * 100) : 100;
+            $('rn-scale').innerHTML = '<div class="h-full bg-emerald-400" style="width:' + w0 + '%"></div><div class="h-full bg-amber-400" style="width:' + Math.max(0, d0 - w0) + '%"></div><div class="h-full bg-red-400 flex-1"></div><div id="rn-mark" class="absolute top-0 h-full w-1 bg-slate-900"></div>';
+            let ticks = '';
+            [[warn, 'Warning'], [dang, 'Danger'], [maxq, 'Max discharge']].forEach(t => { if (t[0] !== null) ticks += '<span class="absolute text-[10px] font-semibold text-slate-500 -translate-x-1/2 whitespace-nowrap text-center" style="left:' + pc(t[0]) + '">' + t[1] + '<br>' + f(t[0]) + '</span>'; });
+            $('rn-ticks').innerHTML = ticks; $('rn-ticks').style.height = '32px';
+            $('rn-out').textContent = f(out) + ' m³/s'; $('rn-maxq').textContent = f(maxq) + ' m³/s';
+            $('rn-warn').textContent = f(warn) + ' m³/s'; $('rn-dang').textContent = f(dang) + ' m³/s';
+            const slider = $('rn-slider'); slider.max = String(Math.max(maxq || 5400, out));
+            rel = Math.max(Number(slider.min), Math.min(Number(slider.max), rel)); slider.value = String(rel);
+            $('rn-speed').value = st.speed; $('rf-coef').value = st.coef;
+
+            const LBL = ['Safe', 'Near limit', 'Flood risk'];
+            const CLS = ['bg-emerald-50 text-emerald-700 border-emerald-200', 'bg-amber-50 text-amber-800 border-amber-300', 'bg-red-50 text-red-700 border-red-200'];
+            const level = (q, l) => q >= l ? 2 : q >= 0.8 * l ? 1 : 0;
+            const hrs = d => { const h = d / (st.speed || 12); return h >= 1 ? f(h, 1) + ' h' : Math.round(h * 60) + ' min'; };
+            const pill = (txt, cls) => { const sp = document.createElement('span'); sp.className = 'px-2 py-0.5 rounded border text-[10px] font-bold uppercase tracking-wider ' + cls; sp.textContent = txt; return sp; };
+            const cell = (tr, txt) => { const td = document.createElement('td'); td.className = 'py-2'; td.textContent = txt; tr.appendChild(td); return td; };
+            const rmBtn = fn => { const b = document.createElement('button'); b.type = 'button'; b.className = 'text-[11px] font-semibold text-slate-400 hover:text-red-600'; b.textContent = 'Remove'; b.onclick = fn; return b; };
+
+            // ---- section 3: rainfall -> extra flow
+            const runoff = (r, a) => (r / 1000) * a * 1e6 / (6 * 3600) * (st.coef || 0.4);   // m³/s
+            let rainQ = 0, avgRain = 0;
+            function calcRain() {
+                const tot = st.areas.reduce((s, x) => s + x.a, 0) || 1;
+                const avg = st.areas.reduce((s, x) => s + x.a * x.r, 0) / tot;
+                rainQ = st.areas.reduce((s, x) => s + runoff(x.r, x.a), 0); avgRain = avg;
+                $('rf-area').textContent = f(tot) + ' km²'; $('rf-avg').textContent = f(avg, 1) + ' mm';
+                $('rf-cat').textContent = avg <= 0 ? 'No rain' : avg < 10 ? 'Light' : avg < 30 ? 'Moderate' : avg < 60 ? 'Heavy' : 'Very heavy';
+                $('rf-q').textContent = f(rainQ) + ' m³/s';
+                document.querySelectorAll('[data-rq]').forEach(td => { const x = st.areas[+td.dataset.rq]; if (x) td.textContent = f(runoff(x.r, x.a)) + ' m³/s'; });
+                renderUp(); renderAlert();
+            }
+            function buildAreas() {
+                const tb = $('rf-rows'); tb.innerHTML = '';
+                st.areas.forEach((x, i) => {
+                    const tr = document.createElement('tr'); tr.className = 'border-b border-slate-100 last:border-0';
+                    cell(tr, x.n); cell(tr, f(x.a));
+                    const td = document.createElement('td'); td.className = 'py-1.5'; const inp = document.createElement('input');
+                    inp.type = 'number'; inp.min = '0'; inp.step = 'any'; inp.value = x.r; inp.setAttribute('aria-label', 'Rain in 6 hours for ' + x.n);
+                    inp.className = 'w-24 h-8 px-2 rounded border border-slate-300 focus:border-blue-500 outline-none font-mono text-sm';
+                    inp.addEventListener('input', () => { const v = parseFloat(inp.value); x.r = isNaN(v) || v < 0 ? 0 : v; save(); calcRain(); });
+                    td.appendChild(inp); tr.appendChild(td);
+                    const tq = cell(tr, ''); tq.dataset.rq = i;
+                    const tx = document.createElement('td'); tx.className = 'py-2 text-right';
+                    tx.appendChild(rmBtn(() => { st.areas.splice(i, 1); if (!st.areas.length) st.areas = sampleAreas(); save(); buildAreas(); calcRain(); }));
+                    tr.appendChild(tx); tb.appendChild(tr);
+                });
+            }
+
+            // ---- section 1: upstream
+            function renderUp() {
+                const exp = inflow + rainQ;
+                $('up-in').textContent = f(inflow) + ' m³/s'; $('up-rain').textContent = '+' + f(rainQ) + ' m³/s'; $('up-exp').textContent = f(exp) + ' m³/s';
+                $('up-flood').textContent = f(flood) + ' m³/s';
+                $('up-rate').textContent = catchA ? f(exp / catchA * 1000, 1) + ' m³/s per 1,000 km²' : '--';
+                if (flood) {
+                    const p1 = Math.min(100, inflow / flood * 100), p2 = Math.min(100 - p1, rainQ / flood * 100);
+                    $('up-bar1').style.width = p1 + '%'; $('up-bar2').style.width = p2 + '%'; $('up-pct').textContent = f(exp / flood * 100, 1) + '% of design flood';
+                    const r = exp / flood;
+                    $('up-note').textContent = r < 0.25 ? 'Inflow is low compared with the design flood. Keep watching rainfall.' : r < 0.5 ? 'Inflow is moderate. Rising rain would push it up quickly.' : r < 0.8 ? 'Inflow is high. Check the gate advice and the release limits below.' : 'Inflow is close to the design flood. Prepare to warn the settlements below.';
+                }
+            }
+
+            // ---- sections 2, 4, 5: release, exposure, zones
+            function zoneOf(q, l) { const r = q / l; return r >= 1 ? 3 : r >= 0.8 ? 2 : r >= 0.6 ? 1 : 0; }
+            const ZN = ['Low', 'Moderate', 'High', 'Severe'], ZC = ['#10b981', '#eab308', '#f97316', '#ef4444'];
+            const ZCLS = ['bg-emerald-50 text-emerald-700 border-emerald-200', 'bg-yellow-50 text-yellow-800 border-yellow-300', 'bg-orange-50 text-orange-800 border-orange-300', 'bg-red-50 text-red-700 border-red-200'];
+
+            function renderDown() {
+                $('rn-sval').textContent = f(rel);
+                $('rn-mark').style.left = 'calc(' + pc(rel) + ' - 2px)';
+                const towns = st.towns.slice().sort((a, b) => a.d - b.d);
+                let worst = 0; towns.forEach(t => { worst = Math.max(worst, level(rel, t.l)); });
+                let band = 0; if (dang !== null && rel >= dang) band = 2; else if (warn !== null && rel >= warn) band = 1;
+                const overall = Math.max(worst, band);
+                $('rn-level').textContent = ['Below warning', 'Above warning', 'Above danger'][band];
+                const chip = $('rn-chip'); chip.textContent = LBL[overall]; chip.className = 'px-3 py-1 rounded-full border text-[11px] font-bold uppercase tracking-wider ' + CLS[overall];
+                const over = towns.filter(t => rel >= t.l).map(t => t.n);
+                let msg = f(rel) + ' m³/s is ' + ['below the downstream warning flow', 'above the downstream warning flow', 'above the downstream danger flow'][band] + '.';
+                if (over.length) msg += ' It reaches the flood limit at ' + over.join(', ') + '.'; else if (towns.length) msg += ' All listed settlements stay under their flood limit.';
+                $('rn-sresult').textContent = msg;
+
+                // section 4 table
+                const tb = $('rn-rows'); tb.innerHTML = '';
+                let pop = 0, popKnown = false, atRisk = 0, exposed = 0;
+                towns.forEach(t => {
+                    const lv = level(rel, t.l), tr = document.createElement('tr'); tr.className = 'border-b border-slate-100 last:border-0';
+                    cell(tr, t.n); cell(tr, f(t.d, 1) + ' km'); cell(tr, t.p === null || t.p === undefined ? '--' : f(t.p)); cell(tr, f(t.l) + ' m³/s'); cell(tr, hrs(t.d));
+                    cell(tr, '').appendChild(pill(LBL[lv], CLS[lv]));
+                    const tx = document.createElement('td'); tx.className = 'py-2 text-right';
+                    tx.appendChild(rmBtn(() => { st.towns = st.towns.filter(x => x !== t); if (!st.towns.length) st.towns = sampleTowns(); save(); renderDown(); })); tr.appendChild(tx); tb.appendChild(tr);
+                    if (t.p !== null && t.p !== undefined) { pop += t.p; popKnown = true; if (rel >= t.l) exposed += t.p; }
+                    if (rel >= t.l) atRisk++;
+                });
+                $('rn-sample').classList.toggle('hidden', !st.towns.every(t => t.s));
+                $('ex-n').textContent = String(towns.length); $('ex-pop').textContent = popKnown ? f(pop) : 'Not entered';
+                $('ex-risk').textContent = atRisk + ' of ' + towns.length; $('ex-people').textContent = popKnown ? f(exposed) : 'Not entered';
+
+                // section 5 zones + map
+                const NS = 'http://www.w3.org/2000/svg', W = 900, H = 210, x0 = 70, x1 = 860, y = 105;
+                const maxD = Math.max.apply(null, towns.map(t => t.d).concat([10])) * 1.1;
+                const X = d => x0 + d / maxD * (x1 - x0), Y = x => y + 12 * Math.sin((x - x0) / 70);
+                const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('class', 'w-full min-w-[640px] h-auto'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'River with flood-risk zones');
+                const mk = (tag, at, txt) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt !== undefined) e.textContent = txt; svg.appendChild(e); return e; };
+                const zl = $('rn-zones'); zl.innerHTML = '';
+                let prev = 0;
+                towns.forEach(t => {
+                    const z = zoneOf(rel, t.l), xa = X(prev), xb = X(t.d); let pts = '';
+                    for (let x = xa; x <= xb; x += 6) pts += (pts ? ' L ' : 'M ') + x + ' ' + Y(x); pts += ' L ' + xb + ' ' + Y(xb);
+                    mk('path', { d: pts, fill: 'none', stroke: ZC[z], 'stroke-width': 10, 'stroke-linecap': 'butt', opacity: .9 });
+                    const card = document.createElement('div'); card.className = 'rounded-lg border p-3 ' + ZCLS[z];
+                    const h = document.createElement('p'); h.className = 'text-[13px] font-bold'; h.textContent = ZN[z] + ' risk: ' + (prev === 0 ? 'Dam' : 'km ' + f(prev, 1)) + ' to ' + t.n;
+                    const d = document.createElement('p'); d.className = 'text-[12px] font-medium mt-1';
+                    d.textContent = f(rel / t.l * 100) + '% of the ' + f(t.l) + ' m³/s limit. Water arrives in ' + hrs(t.d) + '.' + (t.p !== null && t.p !== undefined ? ' About ' + f(t.p) + ' people at ' + t.n + '.' : '');
+                    card.appendChild(h); card.appendChild(d); zl.appendChild(card);
+                    prev = t.d;
+                });
+                mk('rect', { x: 30, y: y - 28, width: 22, height: 56, rx: 3, fill: '#0b3d66' });
+                mk('text', { x: 41, y: y + 50, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#334155' }, 'Dam');
+                mk('text', { x: 41, y: y - 36, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 600, fill: '#64748b' }, f(rel) + ' m³/s');
+                towns.forEach((t, i) => {
+                    const x = X(t.d), z = zoneOf(rel, t.l), up = i % 2 === 0, ly = up ? y - 46 : y + 62;
+                    mk('line', { x1: x, x2: x, y1: Y(x), y2: up ? y - 36 : y + 42, stroke: '#94a3b8', 'stroke-width': 1.2 });
+                    mk('circle', { cx: x, cy: Y(x), r: 9, fill: ZC[z], stroke: '#fff', 'stroke-width': 2 });
+                    mk('text', { x: x, y: ly, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#1e293b' }, t.n);
+                    mk('text', { x: x, y: ly + 14, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 500, fill: '#64748b' }, f(t.d, 1) + ' km · ' + hrs(t.d));
+                });
+                $('rn-map').innerHTML = ''; $('rn-map').appendChild(svg);
+                renderAlert();
+            }
+
+            // ---- alert level (0 normal, 1 warning, 2 high risk, 3 danger) from every signal on this page
+            const AL = [
+                { name: 'All normal', icon: '✔', box: 'border-emerald-300 bg-emerald-50 text-emerald-900', ic: 'bg-emerald-200 text-emerald-800', action: 'Keep your normal checks. Look at the gauges once an hour.' },
+                { name: 'Warning', icon: '⚠', box: 'border-amber-300 bg-amber-50 text-amber-900', ic: 'bg-amber-200 text-amber-900', action: 'Get ready. Watch the flow every 30 minutes. Tell your supervisor.' },
+                { name: 'High risk', icon: '▲', box: 'border-orange-400 bg-orange-50 text-orange-900', ic: 'bg-orange-200 text-orange-900', action: 'Call your supervisor. Review the gate advice. Prepare to warn the settlements.' },
+                { name: 'Danger', icon: '✖', box: 'border-red-500 bg-red-50 text-red-900 alert-pulse', ic: 'bg-red-200 text-red-800', action: 'Call the senior engineer now. Warn the settlements. Follow the emergency plan.' }
+            ];
+            $('al-stop').addEventListener('click', () => {
+                if (window.parent !== window) window.parent.postMessage({ pravah: 'acknowledge' }, '*');
+            });
+            function updateLocalAlarmControls(alertData) {
+                $('al-stop').classList.toggle('hidden', alertData.level !== 3 || alertData.acknowledged === true);
+                $('al-audio-status').textContent = persistenceError || (alertData.level === 3 && alertData.acknowledged === true
+                    ? 'Alarm acknowledged for this Danger event.' : '');
+            }
+            window.addEventListener('storage', event => {
+                if (event.key !== 'pravah_river_alert_v1') return;
+                try {
+                    const saved = JSON.parse(event.newValue || 'null');
+                    if (saved && Number.isInteger(saved.level)) updateLocalAlarmControls(saved);
+                } catch (error) {
+                    $('al-audio-status').textContent = 'Could not read the updated alert state: ' + error.message;
+                }
+            });
+            function renderAlert() {
+                const reasons = [];   // [level, text]
+                const R = (lv, tx) => reasons.push([lv, tx]);
+                if (dang !== null && rel >= dang) R(3, 'Release ' + f(rel) + ' m³/s is above the downstream danger flow (' + f(dang) + ' m³/s).');
+                else if (warn !== null && rel >= warn) R(1, 'Release ' + f(rel) + ' m³/s is above the downstream warning flow (' + f(warn) + ' m³/s).');
+                const towns = st.towns.slice().sort((a, b) => a.d - b.d), hit = [];
+                towns.forEach(t => {
+                    if (rel >= t.l) { R(3, 'Release reaches the flood limit at ' + t.n + ' (' + f(t.l) + ' m³/s). Water arrives in ' + hrs(t.d) + '.'); hit.push(t); }
+                    else if (rel >= 0.8 * t.l) { R(2, t.n + ' is at ' + f(rel / t.l * 100) + '% of its flood limit.'); hit.push(t); }
+                    else if (rel >= 0.6 * t.l) R(1, t.n + ' is at ' + f(rel / t.l * 100) + '% of its flood limit.');
+                });
+                if (flood) {
+                    const r = (inflow + rainQ) / flood;
+                    if (r >= 0.8) R(3, 'Expected inflow is ' + f(r * 100) + '% of the max design flood.');
+                    else if (r >= 0.5) R(2, 'Expected inflow is ' + f(r * 100) + '% of the max design flood.');
+                    else if (r >= 0.25) R(1, 'Expected inflow is ' + f(r * 100) + '% of the max design flood.');
+                }
+                if (avgRain >= 60) R(2, 'Very heavy rain in the catchment (' + f(avgRain, 1) + ' mm in 6 h on average).');
+                else if (avgRain >= 30) R(2, 'Heavy rain in the catchment (' + f(avgRain, 1) + ' mm in 6 h on average).');
+                else if (avgRain >= 10) R(1, 'Moderate rain in the catchment (' + f(avgRain, 1) + ' mm in 6 h on average).');
+                const lvl = reasons.reduce((m, r) => Math.max(m, r[0]), 0), A = AL[lvl];
+                let previousAlert = null;
+                try { previousAlert = JSON.parse(localStorage.getItem('pravah_river_alert_v1') || 'null'); }
+                catch (error) { persistenceError = 'Could not restore the previous alert: ' + error.message; }
+                const stillDanger = lvl === 3 && previousAlert && previousAlert.level === 3 && previousAlert.eventId;
+                const alertData = {
+                    level: lvl,
+                    title: A.name,
+                    action: A.action,
+                    reasons: reasons.filter(r => r[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 6).map(r => r[1]),
+                    eventId: lvl === 3 ? (stillDanger ? previousAlert.eventId : (window.crypto && typeof window.crypto.randomUUID === 'function' ? window.crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(36).slice(2))) : null,
+                    acknowledged: lvl === 3 && stillDanger && previousAlert.acknowledged === true,
+                    updatedAt: new Date().toISOString()
+                };
+                try {
+                    localStorage.setItem('pravah_river_alert_v1', JSON.stringify(alertData));
+                    if (window.parent !== window) window.parent.postMessage({ pravah: 'alert', alert: alertData }, '*');
+                } catch (error) {
+                    persistenceError = 'Could not save or share the alert: ' + error.message;
+                }
+                updateLocalAlarmControls(alertData);
+                const box = $('rn-alert'); box.className = 'rounded-xl border-2 p-4 z-30 ' + A.box + (lvl >= 2 ? ' sticky top-0 shadow-lg' : '');
+                $('al-icon').className = 'w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-lg font-bold ' + A.ic; $('al-icon').textContent = A.icon;
+                $('al-title').textContent = A.name; $('al-level').textContent = 'Level ' + lvl + ' of 3'; $('al-action').textContent = A.action;
+                const ul = $('al-reasons'); ul.innerHTML = '';
+                const shown = reasons.filter(r => r[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 6);
+                if (!shown.length) { const li = document.createElement('li'); li.textContent = 'Release, inflow and rain are all in the safe range.'; ul.appendChild(li); }
+                shown.forEach(r => { const li = document.createElement('li'); li.textContent = r[1]; ul.appendChild(li); });
+                const w = $('al-warn');
+                if (lvl >= 2 && hit.length) { w.classList.remove('hidden'); w.textContent = 'Warn first: ' + hit.map(t => t.n + ' (' + hrs(t.d) + ')').join(', ') + '.'; }
+                else w.classList.add('hidden');
+                const chip = $('rn-chip'); chip.textContent = A.name; chip.className = 'px-3 py-1 rounded-full border text-[11px] font-bold uppercase tracking-wider ' + ['bg-emerald-50 text-emerald-700 border-emerald-200', 'bg-amber-50 text-amber-800 border-amber-300', 'bg-orange-50 text-orange-800 border-orange-300', 'bg-red-50 text-red-700 border-red-200'][lvl];
+
+            }
+
+            // ---- events
+            slider.addEventListener('input', () => { rel = +slider.value; save(); renderDown(); });
+            $('rn-reset').onclick = () => { rel = out; slider.value = String(out); save(); renderDown(); };
+            $('rn-speed').addEventListener('input', e => { const v = parseFloat(e.target.value); if (v > 0) { st.speed = v; save(); renderDown(); } });
+            $('rf-coef').addEventListener('input', e => { const v = parseFloat(e.target.value); if (v > 0 && v <= 1) { st.coef = v; save(); calcRain(); } });
+            $('rn-form').addEventListener('submit', e => {
+                e.preventDefault();
+                const nm = $('rn-tn').value.trim(), d = parseFloat($('rn-td').value), l = parseFloat($('rn-tl').value), p = parseFloat($('rn-tp').value);
+                if (!nm || isNaN(d) || isNaN(l)) return;
+                if (st.towns.every(t => t.s)) st.towns = [];
+                st.towns.push({ n: nm, d: d, l: l, p: isNaN(p) ? null : p }); save(); e.target.reset(); renderDown();
+            });
+            $('rn-clear').onclick = () => { st.towns = sampleTowns(); save(); renderDown(); };
+            $('rf-form').addEventListener('submit', e => {
+                e.preventDefault();
+                const nm = $('rf-n').value.trim(), a = parseFloat($('rf-a').value), r = parseFloat($('rf-r').value);
+                if (!nm || isNaN(a)) return;
+                if (st.areas.length === 1 && st.areas[0].n === 'Whole catchment') st.areas = [];
+                st.areas.push({ n: nm, a: a, r: isNaN(r) || r < 0 ? 0 : r }); save(); e.target.reset(); $('rf-r').value = 0; buildAreas(); calcRain();
+            });
+            $('rf-clear').onclick = () => { st.areas = sampleAreas(); save(); buildAreas(); calcRain(); };
+
+            buildAreas(); calcRain(); renderDown();
+            if (window.lucide) lucide.createIcons();
+        })();
+    </script>
+</body>
+</html>

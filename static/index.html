@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pravah AI</title>
+<style>
+:root{--dam:linear-gradient(160deg,#0b3d66 0%,#0e6f9a 55%,#4aa3d6 100%);--bg:#f4f9fc;--sf:#fff;--sf2:#eaf3f9;--tx:#14232c;--mt:#51626d;--bd:#cdd8de;--ac:#0b5c8c;--ac2:#0e8fb3;--bar:#0b3d66;--ok:#1d6b3a;--okb:#dff2e5;--wn:#8a5a00;--wnb:#fdefc8;--hi:#a33a00;--hib:#fde0cc;--dg:#9b1c1c;--dgb:#fbd9d9;--wat:#4aa3d6}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1a21;--sf:#16262f;--sf2:#122029;--tx:#e8f0f4;--mt:#9db1bd;--bd:#2c4251;--ac:#8ccbf0;--ac2:#4aa3d6;--bar:#08222f;--ok:#8fdba9;--okb:#16402a;--wn:#f3cd75;--wnb:#4a3608;--hi:#ffb487;--hib:#552a10;--dg:#ffaaaa;--dgb:#591a1a}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:17px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;display:flex;flex-direction:column}
+button{font:inherit}
+:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
+/* app bar (when form/dashboard open) */
+.bar{display:flex;align-items:center;gap:10px;padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:var(--bar);color:#fff;flex:none}
+.bar[hidden]{display:none}
+.bar .b{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.08em;margin-right:auto;cursor:pointer;background:none;border:0;color:#fff;font-size:17px;padding:0}
+.bar .b small{background:#0e8fb3;border-radius:6px;padding:1px 7px;font-size:13px;letter-spacing:.04em}
+.tab{font-size:15px;font-weight:700;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer}
+.tab[aria-current=page]{background:#fff;color:#0b3d66;border-color:#fff}
+#global-alert{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#991b1b;color:#fff;border-bottom:1px solid #7f1d1d;flex:none}
+#global-alert[hidden]{display:none}
+#global-alert.alert-high{background:#9a3412;border-color:#7c2d12}
+#global-alert-copy{flex:1;min-width:180px}
+#global-alert-title{font-weight:800}
+#global-alert-description,#global-alert-status{font-size:13px}
+#global-alert-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.global-alert-button{font:600 13px "Segoe UI",system-ui,sans-serif;border:1px solid rgba(255,255,255,.75);border-radius:999px;background:transparent;color:#fff;padding:6px 12px;cursor:pointer}
+.global-alert-button:hover{background:rgba(255,255,255,.16)}
+#global-alarm{display:none}
+#app{flex:1;min-height:0;display:none}#app iframe{width:100%;height:100%;border:0;display:block;background:var(--bg)}
+/* landing */
+#home{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scroll-behavior:smooth;position:relative}
+.lnav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;padding:8px 18px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:rgba(8,34,47,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff}
+.lnav .brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.09em;margin-right:auto}
+.lnav .brand small{background:#0e8fb3;border-radius:6px;padding:1px 7px;font-size:13px;letter-spacing:.04em}
+.lnav a{color:#dcebf3;text-decoration:none;font-size:15px;font-weight:600;padding:8px 12px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+.lnav a:hover{background:rgba(255,255,255,.12)}
+.lnav .go{background:linear-gradient(135deg,#0b5c8c,#0e8fb3);color:#fff;border:0;border-radius:999px;font-weight:700;font-size:15px;padding:0 18px;min-height:40px;cursor:pointer}
+.hero{position:relative;min-height:calc(100vh - 56px);display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;padding:56px 18px 150px;overflow:hidden;isolation:isolate;margin-top:-56px;padding-top:112px}
+.hero .img{position:absolute;inset:-4%;z-index:-3;background:var(--dam) center/cover no-repeat;animation:kb 40s ease-in-out infinite alternate}
+.hero .veil{position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,rgba(6,28,40,.55),rgba(8,38,56,.72) 55%,rgba(10,26,36,.92))}
+.hero .drops{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.hero .drops i{position:absolute;top:-30px;width:2px;height:28px;border-radius:2px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(150,210,255,.6));animation:fall linear infinite}
+.waves{position:absolute;left:0;right:0;bottom:-1px;height:130px;overflow:hidden;pointer-events:none}
+.waves svg{position:absolute;bottom:0;left:0;width:200%;height:100%}
+.waves .w1{animation:wv 16s linear infinite}.waves .w2{animation:wv 26s linear infinite reverse;opacity:.55}
+.hero-in{max-width:780px;animation:rise .9s ease both}
+.logo{filter:drop-shadow(0 8px 24px rgba(14,143,179,.55));animation:flt 5s ease-in-out infinite}
+.hero h1{font-size:clamp(40px,9vw,76px);letter-spacing:.12em;margin:14px 0 0;line-height:1.05;text-shadow:0 4px 30px rgba(0,0,0,.4)}
+.hero h1 span{background:linear-gradient(135deg,#0b5c8c,#0e8fb3);border-radius:12px;padding:0 14px;font-size:.5em;letter-spacing:.04em;vertical-align:middle;margin-left:8px;box-shadow:0 6px 20px rgba(14,143,179,.45)}
+.tag{font-style:italic;font-size:clamp(19px,3vw,26px);color:#9fd8f5;margin:10px 0 18px}
+.hero .lead{max-width:600px;margin:0 auto 28px;color:#dbe9f0;font-size:19px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.cta{font-weight:700;min-height:54px;padding:0 28px;border-radius:999px;border:2px solid #9fd8f5;background:rgba(255,255,255,.06);color:#e6f6ff;cursor:pointer;font-size:17px;transition:transform .15s,box-shadow .15s}
+.cta:hover{transform:translateY(-2px)}
+.cta.p{background:linear-gradient(135deg,#0b5c8c,#0e8fb3);color:#fff;border-color:transparent;box-shadow:0 10px 28px rgba(14,143,179,.45)}
+#hint{margin:12px 0 0;font-size:15px;color:#cfe6f2;min-height:1.4em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:22px 0 0}
+.chips span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 14px;font-size:14px;color:#e2f1f8}
+.sec{max-width:1040px;margin:0 auto;padding:72px 18px 8px}
+.eyebrow{color:var(--ac2);font-weight:800;letter-spacing:.14em;font-size:13px;text-transform:uppercase;margin:0 0 6px}
+.sec h2{font-size:clamp(26px,4.4vw,38px);line-height:1.15;margin:0 0 12px}
+.sec>p.sub{color:var(--mt);max-width:680px;margin:0 0 28px;font-size:18px}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:20px 20px;box-shadow:0 6px 24px rgba(11,61,102,.06);transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(11,61,102,.14)}
+.card h3{margin:10px 0 4px;font-size:19px}.card p{margin:0;color:var(--mt);font-size:16px}
+.ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#0b5c8c,#0e8fb3);color:#fff}
+.ic svg{width:26px;height:26px}
+.num{font-weight:800;color:var(--ac2);font-size:14px;letter-spacing:.1em}
+.dilemma{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.dilemma{grid-template-columns:1fr}}
+.side{border-radius:20px;padding:22px;border:2px solid}
+.side.a{background:var(--hib);border-color:var(--hi);color:var(--tx)}.side.b{background:var(--wnb);border-color:var(--wn);color:var(--tx)}
+.side b{display:block;font-size:20px;margin-bottom:4px}.side p{margin:0;font-size:16px}
+.mid{grid-column:1/-1;text-align:center;background:linear-gradient(135deg,#0b5c8c,#0e8fb3);color:#fff;border-radius:20px;padding:18px 20px;font-size:18px;font-weight:600}
+.demo{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:22px;align-items:center;background:var(--sf);border:1px solid var(--bd);border-radius:24px;padding:22px;box-shadow:0 10px 34px rgba(11,61,102,.1)}
+@media(max-width:700px){.demo{grid-template-columns:1fr}}
+.demo svg{width:100%;height:auto;display:block}
+#dstate{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:22px;border-radius:14px;padding:6px 16px;transition:background .3s,color .3s}
+#dstate.s0{background:var(--okb);color:var(--ok)}#dstate.s1{background:var(--wnb);color:var(--wn)}#dstate.s2{background:var(--hib);color:var(--hi)}#dstate.s3{background:var(--dgb);color:var(--dg);animation:pls 1.6s infinite}
+#dlevel{font-size:34px;font-weight:800;margin:10px 0 0}
+#dadv{color:var(--mt);margin:4px 0 14px;min-height:3.2em}
+.demo input[type=range]{width:100%;height:36px;accent-color:#0e8fb3}
+.demo small{color:var(--mt)}
+.ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.lv{border-radius:18px;padding:18px;border:2px solid;color:var(--tx)}
+.lv b{display:block;font-size:20px}.lv span{font-size:15px}
+.lv.o{background:var(--okb);border-color:var(--ok)}.lv.w{background:var(--wnb);border-color:var(--wn)}.lv.h{background:var(--hib);border-color:var(--hi)}.lv.d{background:var(--dgb);border-color:var(--dg)}
+.steps{counter-reset:s;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.who .card{text-align:left}
+.band{margin:72px 0 0;background:linear-gradient(135deg,#0b3d66,#0e8fb3);color:#fff;text-align:center;padding:56px 18px;position:relative;overflow:hidden}
+.band h2{margin:0 0 8px;font-size:clamp(26px,4.4vw,38px)}.band p{margin:0 auto 22px;max-width:560px;color:#dbeef8}
+.foot{background:var(--bar);color:#cfe3ee;text-align:center;padding:34px 18px calc(34px + env(safe-area-inset-bottom,0px))}
+.foot b{color:#fff;letter-spacing:.1em}.foot p{margin:6px auto 0;max-width:640px;font-size:14px}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}.rv.in{opacity:1;transform:none}
+@keyframes kb{0%{transform:scale(1.02) translate(0,0)}100%{transform:scale(1.14) translate(-2.2%,-1.6%)}}
+@keyframes wv{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes fall{0%{transform:translateY(0);opacity:0}10%{opacity:1}100%{transform:translateY(105vh);opacity:0}}
+@keyframes rise{0%{opacity:0;transform:translateY(24px)}100%{opacity:1;transform:none}}
+@keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pls{0%,100%{box-shadow:0 0 0 0 rgba(155,28,28,.45)}50%{box-shadow:0 0 0 12px rgba(155,28,28,0)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
+@media(max-width:640px){.lnav a.l{display:none}.tab{padding:0 12px;font-size:14px}.bar .b small{display:none}.hero{padding-bottom:130px}}
+@media(max-width:640px){#global-alert{align-items:flex-start;flex-wrap:wrap;padding:9px 12px}#global-alert-copy{min-width:140px}#global-alert-actions{width:100%}}
+</style></head><body>
+<header class="bar" id="bar" hidden>
+ <button class="b" id="logo" type="button" aria-label="Pravah AI home"><svg width="30" height="30" viewBox="0 0 120 120" role="img" aria-label="Pravah AI logo" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pgs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b3d66"/><stop offset="1" stop-color="#0e8fb3"/></linearGradient><clipPath id="pcs"><rect x="4" y="4" width="112" height="112" rx="30"/></clipPath></defs><rect x="4" y="4" width="112" height="112" rx="30" fill="url(#pgs)"/><g clip-path="url(#pcs)"><g fill="none" stroke-linecap="round" stroke-width="6"><path d="M-30 92q10-9 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#7fd4f2" opacity=".95"/><path d="M-30 104q10-9 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#bfe9f8" opacity=".6"/></g></g><path d="M40 26v50" stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M45 31h17a17 17 0 0 1 0 34H45" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M62 40c0 0-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11Z" fill="#29b6e8"/><path d="M82 30l8-8m0 0h-6m6 0v6" stroke="#7fd4f2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".9"/></svg>PRAVAH <small>AI</small></button>
+ <button class="tab" id="tform" type="button" data-p="form">1 Setup</button>
+ <button class="tab" id="tdash" type="button" data-p="dashboard">2 Dashboard</button>
+</header>
+<section id="global-alert" role="alert" aria-live="assertive" hidden>
+ <div id="global-alert-copy"><div id="global-alert-title">River network alert</div><div id="global-alert-description"></div><div id="global-alert-status" role="status" aria-live="polite"></div></div>
+ <div id="global-alert-actions"><button class="global-alert-button" id="global-alarm-enable" type="button" hidden>Enable Alarm Sound</button><button class="global-alert-button" id="global-alarm-stop" type="button" hidden>Stop Alarm</button></div>
+</section>
+<main id="home">
+ <nav class="lnav" aria-label="Page sections">
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 120 120" role="img" aria-label="Pravah AI logo" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pgs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b3d66"/><stop offset="1" stop-color="#0e8fb3"/></linearGradient><clipPath id="pcs"><rect x="4" y="4" width="112" height="112" rx="30"/></clipPath></defs><rect x="4" y="4" width="112" height="112" rx="30" fill="url(#pgs)"/><g clip-path="url(#pcs)"><g fill="none" stroke-linecap="round" stroke-width="6"><path d="M-30 92q10-9 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#7fd4f2" opacity=".95"/><path d="M-30 104q10-9 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#bfe9f8" opacity=".6"/></g></g><path d="M40 26v50" stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M45 31h17a17 17 0 0 1 0 34H45" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M62 40c0 0-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11Z" fill="#29b6e8"/><path d="M82 30l8-8m0 0h-6m6 0v6" stroke="#7fd4f2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".9"/></svg>PRAVAH <small>AI</small></div>
+  <a class="l" href="#problem" data-s="problem">The problem</a><a class="l" href="#how" data-s="how">How it works</a><a class="l" href="#try" data-s="try">Try it</a><a class="l" href="#features" data-s="features">Features</a>
+  <button class="go" type="button" id="navgo">Start setup</button>
+ </nav>
+ <section class="hero" id="top">
+  <div class="img" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div><div class="drops" id="drops" aria-hidden="true"></div>
+  <div class="hero-in">
+   <div class="logo"><svg width="92" height="92" viewBox="0 0 120 120" role="img" aria-label="Pravah AI logo" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pgm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b3d66"/><stop offset="1" stop-color="#0e8fb3"/></linearGradient><clipPath id="pcm"><rect x="4" y="4" width="112" height="112" rx="30"/></clipPath></defs><rect x="4" y="4" width="112" height="112" rx="30" fill="url(#pgm)"/><g clip-path="url(#pcm)"><g fill="none" stroke-linecap="round" stroke-width="6"><path d="M-30 92q10-9 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#7fd4f2" opacity=".95"/><path d="M-30 104q10-9 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#bfe9f8" opacity=".6"/></g></g><path d="M40 26v50" stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M45 31h17a17 17 0 0 1 0 34H45" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M62 40c0 0-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11Z" fill="#29b6e8"/><path d="M82 30l8-8m0 0h-6m6 0v6" stroke="#7fd4f2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".9"/></svg></div>
+   <h1>PRAVAH<span>AI</span></h1>
+   <p class="tag">Predict the Flow. Protect Every Life.</p>
+   <p class="lead">Pravah means <i>flow</i>. When heavy rain fills a dam, every hour counts for the families living downstream. Pravah AI helps the dam team decide how much water to release, and when to warn the towns.</p>
+   <div class="ctas"><button class="cta p" id="start" type="button">Start setup</button><button class="cta" id="open" type="button">Open dashboard</button></div>
+   <p id="hint" role="status"></p>
+   <div class="chips"><span>Climate hazard</span><span>Flood prevention</span><span>Gate-opening advice</span><span>Early warning</span></div>
+  </div>
+  <div class="waves" aria-hidden="true"><svg class="w2" viewBox="0 0 1200 130" preserveAspectRatio="none"><path d="M0 60C100 30 200 90 300 60S500 30 600 60 800 90 900 60 1100 30 1200 60V130H0Z" fill="#7cc4ec"/></svg><svg class="w1" viewBox="0 0 1200 130" preserveAspectRatio="none"><path d="M0 75C100 50 200 100 300 75S500 50 600 75 800 100 900 75 1100 50 1200 75V130H0Z" fill="var(--bg)"/></svg></div>
+ </section>
+
+ <section class="sec rv" id="problem">
+  <p class="eyebrow">The problem</p>
+  <h2>A dam has to balance two dangers at once</h2>
+  <p class="sub">During a cloudburst or days of heavy rain, the operator cannot simply open every gate. Both choices can hurt people.</p>
+  <div class="dilemma">
+   <div class="side a"><b>Hold the water back</b><p>The reservoir keeps rising towards the dam top. Waiting too long can mean an emergency release, or water going over the dam.</p></div>
+   <div class="side b"><b>Release too much, too fast</b><p>The river below swells. Towns downstream can be flooded, sometimes within hours of the gates opening.</p></div>
+   <div class="mid">Pravah AI looks for the safe middle: enough release to protect the dam, never more than the towns below can take.</div>
+  </div>
+ </section>
+
+ <section class="sec rv" id="how">
+  <p class="eyebrow">How it works</p>
+  <h2>From rain to a clear decision, in four steps</h2>
+  <p class="sub">The dashboard follows the water from the sky to the town, and ends with advice a person can act on.</p>
+  <div class="steps">
+   <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16a4 4 0 1 1 .9-7.9A5.5 5.5 0 0 1 18.5 9 3.5 3.5 0 0 1 18 16"/><path d="M8 19l-1 2M12 19l-1 2M16 19l-1 2"/></svg></div><p class="num">STEP 1</p><h3>Watch</h3><p>Rain over the catchment, the rivers feeding the dam, and the reservoir level.</p></div>
+   <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div><p class="num">STEP 2</p><h3>Predict</h3><p>Forecast how fast the water will rise over the next hours and when it reaches each line.</p></div>
+   <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16M20 4v16M4 8h16M4 14h16"/><path d="M9 8v6M15 8v6"/></svg></div><p class="num">STEP 3</p><h3>Advise</h3><p>Suggest how far to open the gates and outlets, and compare options side by side.</p></div>
+   <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></div><p class="num">STEP 4</p><h3>Alert</h3><p>Show the alert level, who to call, and how long the water takes to reach each town.</p></div>
+  </div>
+ </section>
+
+ <section class="sec rv" id="try">
+  <p class="eyebrow">Try it</p>
+  <h2>Move the water level and watch the alert change</h2>
+  <p class="sub">A small taste of the dashboard, using example dam levels. The real dashboard uses the levels you enter in the setup.</p>
+  <div class="demo">
+   <svg viewBox="0 0 260 300" role="img" aria-label="Reservoir with water level and alert lines" id="dsvg">
+    <rect x="40" y="20" width="150" height="260" rx="10" fill="none" stroke="var(--bd)" stroke-width="3"/>
+    <clipPath id="dclip"><rect x="42" y="22" width="146" height="256" rx="8"/></clipPath>
+    <g clip-path="url(#dclip)"><rect id="dwater" x="42" y="150" width="146" height="130" fill="var(--wat)" opacity=".85"/><path id="dwave" d="M42 150q18-9 36 0t36 0 36 0 36 0 36 0V160H42Z" fill="var(--wat)"/></g>
+    <g font-size="12" fill="var(--tx)" font-weight="700">
+     <line x1="40" x2="196" y1="50" y2="50" stroke="var(--dg)" stroke-width="3" stroke-dasharray="6 4"/><text x="200" y="54">Danger</text>
+     <line x1="40" x2="196" y1="80" y2="80" stroke="var(--hi)" stroke-width="3" stroke-dasharray="6 4"/><text x="200" y="84">FRL (high)</text>
+     <line x1="40" x2="196" y1="120" y2="120" stroke="var(--wn)" stroke-width="3" stroke-dasharray="6 4"/><text x="200" y="124">Warning</text>
+    </g>
+   </svg>
+   <div>
+    <div id="dstate" class="s0"><span id="dic">✔</span><span id="dtxt">ALL NORMAL</span></div>
+    <p id="dlevel">94.0 m</p>
+    <p id="dadv" aria-live="polite"></p>
+    <label for="drange" style="font-weight:700">Reservoir water level</label>
+    <input id="drange" type="range" min="90" max="103" step="0.1" value="94">
+    <small>Example lines: warning 98 m, FRL 100 m, danger 101.5 m, dam top 103 m.</small>
+   </div>
+  </div>
+ </section>
+
+ <section class="sec rv">
+  <p class="eyebrow">Four alert levels</p>
+  <h2>One colour, one action</h2>
+  <p class="sub">No jargon at 3 a.m. Each level says plainly what to do next.</p>
+  <div class="ladder">
+   <div class="lv o"><b>✔ All normal</b><span>Keep your normal checks. Look at the gauges once an hour.</span></div>
+   <div class="lv w"><b>⚠ Warning</b><span>Get ready. Watch the level every 30 minutes. Tell your supervisor.</span></div>
+   <div class="lv h"><b>▲ High risk</b><span>Call your supervisor. Review the gate advice. Prepare to warn the towns.</span></div>
+   <div class="lv d"><b>✖ Danger</b><span>Call the senior engineer now. Warn the towns. Follow the emergency plan.</span></div>
+  </div>
+ </section>
+
+ <section class="sec rv" id="features">
+  <p class="eyebrow">What is inside</p>
+  <h2>Built around how a real dam works</h2>
+  <p class="sub">Radial gates, shaft spillways and intermediate level outlets are all modelled, so the advice matches the dam on the ground. The Tehri Dam is included as an example.</p>
+  <div class="grid g4">
+   <div class="card"><h3>Outlet-wise advice</h3><p>Radial gates and intermediate outlets get their own opening. Shaft spillways spill by themselves, and the advice accounts for them.</p></div>
+   <div class="card"><h3>24-hour options</h3><p>Compare several gate settings: highest dam level against highest river flow at the towns.</p></div>
+   <div class="card"><h3>Cloudburst watch</h3><p>Upstream rain and river gauge give early notice of a sudden rise, about three hours before it reaches the dam.</p></div>
+   <div class="card"><h3>Towns downstream</h3><p>Flow, flood limit and arrival time for each town, nearest first, with who to call.</p></div>
+   <div class="card"><h3>Silt-aware capacity</h3><p>Design capacity against what the reservoir really holds after years of silt.</p></div>
+   <div class="card"><h3>Sensor-failure drill</h3><p>Practise what to do when the level sensor stops, and see which data can be trusted.</p></div>
+   <div class="card"><h3>Hindi and English</h3><p>Switch the dashboard language with one tap.</p></div>
+   <div class="card"><h3>Shift hand-over</h3><p>A printable summary of alerts, gate changes and open items for the next shift.</p></div>
+  </div>
+ </section>
+
+ <section class="sec rv who">
+  <p class="eyebrow">Who it is for</p>
+  <h2>Everyone on the path of the water</h2>
+  <div class="grid g3" style="margin-top:22px">
+   <div class="card"><h3>Dam operators</h3><p>Clear advice on the gates, with the reasons shown, and a person always makes the final call.</p></div>
+   <div class="card"><h3>District control rooms</h3><p>One view of the alert level, the forecast and the contacts, so warnings go out early.</p></div>
+   <div class="card"><h3>Towns downstream</h3><p>More hours of notice, and a release plan designed to keep the river below the flood line.</p></div>
+  </div>
+ </section>
+
+ <div class="band rv">
+  <h2>See the flow for yourself</h2>
+  <p>Load the Tehri Dam example in the setup, then watch a heavy rain or a cloudburst unfold on the dashboard.</p>
+  <div class="ctas"><button class="cta p" id="start2" type="button" style="background:#fff;color:#0b3d66;box-shadow:none">Start setup</button><button class="cta" id="open2" type="button">Open dashboard</button></div>
+ </div>
+ <footer class="foot">
+  <svg width="44" height="44" viewBox="0 0 120 120" role="img" aria-label="Pravah AI logo" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pgf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b3d66"/><stop offset="1" stop-color="#0e8fb3"/></linearGradient><clipPath id="pcf"><rect x="4" y="4" width="112" height="112" rx="30"/></clipPath></defs><rect x="4" y="4" width="112" height="112" rx="30" fill="url(#pgf)"/><g clip-path="url(#pcf)"><g fill="none" stroke-linecap="round" stroke-width="6"><path d="M-30 92q10-9 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#7fd4f2" opacity=".95"/><path d="M-30 104q10-9 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#bfe9f8" opacity=".6"/></g></g><path d="M40 26v50" stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M45 31h17a17 17 0 0 1 0 34H45" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M62 40c0 0-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11Z" fill="#29b6e8"/><path d="M82 30l8-8m0 0h-6m6 0v6" stroke="#7fd4f2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".9"/></svg>
+  <p><b>PRAVAH AI</b></p><p>Predict the Flow. Protect Every Life.</p>
+  <p>This is a prototype. The dashboard replays simulated storms, not live data. The system only advises: a person decides about the gates, and every limit must be checked by a qualified engineer.</p>
+ </footer>
+</main>
+<div id="app"><iframe id="fr" title="Pravah AI"></iframe></div>
+<audio id="global-alarm" src="alert.mp3" preload="auto" loop></audio>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},cur='home';
+var SRC={form:'form.html',dashboard:'dashboard.html',res:'res.html',rivernet:'rivernet.html',frcst:'frcst.html',gr:'gr.html',ds:'ds.html',el:'el.html',reservoir:'res.html',river:'rivernet.html'};
+var alarm=$('global-alarm'),activeDangerId=null,playPending=false,currentAlert=null;
+function readAlert(){try{return JSON.parse(localStorage.getItem('pravah_river_alert_v1')||'null')}catch(error){$('global-alert-status').textContent='Could not load the saved river alert: '+error.message;return null}}
+function stopPlayback(){playPending=false;try{alarm.pause();alarm.currentTime=0}catch(error){$('global-alert-status').textContent='Could not stop the alarm: '+error.message}}
+function updateAlertControls(){
+ var danger=currentAlert&&currentAlert.level===3,acknowledged=danger&&currentAlert.acknowledged===true;
+ $('global-alarm-stop').hidden=!danger||acknowledged;
+ $('global-alarm-enable').hidden=!danger||acknowledged||playPending||!alarm.paused;
+}
+function attemptAlarm(retry){
+ if(!currentAlert||currentAlert.level!==3||currentAlert.acknowledged===true)return;
+ var id=currentAlert.eventId||'danger';
+ var isNewEvent=activeDangerId!==id;
+ if(isNewEvent){stopPlayback();activeDangerId=id;$('global-alert-status').textContent=''}
+ if(playPending||!alarm.paused){updateAlertControls();return}
+ if(!retry&&!isNewEvent&&alarm.paused&&$('global-alert-status').textContent){updateAlertControls();return}
+ playPending=true;$('global-alert-status').textContent='Starting alarm…';updateAlertControls();
+ try{
+  var result=alarm.play();
+  if(result&&typeof result.then==='function'){
+   result.then(function(){playPending=false;$('global-alert-status').textContent='Alarm is sounding.';updateAlertControls()}).catch(function(error){
+    playPending=false;$('global-alert-status').textContent='Alarm sound is blocked or unavailable: '+error.message+'. Select Enable Alarm Sound to try again.';updateAlertControls()
+   })
+  }else{playPending=false;$('global-alert-status').textContent='Alarm is sounding.';updateAlertControls()}
+ }catch(error){playPending=false;$('global-alert-status').textContent='Alarm sound is blocked or unavailable: '+error.message+'. Select Enable Alarm Sound to try again.';updateAlertControls()}
+}
+function syncGlobalAlert(data){
+ if(!data||!Number.isInteger(data.level)||data.level<0||data.level>3){currentAlert=null;$('global-alert').hidden=true;activeDangerId=null;stopPlayback();return}
+ currentAlert=data;
+ if(data.level<2){$('global-alert').hidden=true;activeDangerId=null;stopPlayback();return}
+ $('global-alert').hidden=false;
+ $('global-alert').className=data.level===3?'':'alert-high';
+ $('global-alert-title').textContent=data.level===3?'DANGER — River network alert':(data.title||'High risk — River network alert');
+ $('global-alert-description').textContent=(data.action||'')+(Array.isArray(data.reasons)&&data.reasons.length?' '+data.reasons.join(' '):'');
+ if(data.level===3&&data.acknowledged!==true)attemptAlarm(false);
+ else if(data.level===3){activeDangerId=data.eventId||activeDangerId;stopPlayback();$('global-alert-status').textContent='Alarm acknowledged for this Danger event.'}
+ else{activeDangerId=null;stopPlayback();$('global-alert-status').textContent=''}
+ updateAlertControls();
+}
+function acknowledgeDanger(){
+ var data=readAlert();
+ if(!data||data.level!==3)return;
+ data.acknowledged=true;data.acknowledgedAt=new Date().toISOString();
+ try{localStorage.setItem('pravah_river_alert_v1',JSON.stringify(data));syncGlobalAlert(data)}
+ catch(error){$('global-alert-status').textContent='Could not save alarm acknowledgement: '+error.message}
+}
+$('global-alarm-enable').addEventListener('click',function(){attemptAlarm(true)});
+$('global-alarm-stop').addEventListener('click',acknowledgeDanger);
+window.addEventListener('storage',function(event){if(event.key==='pravah_river_alert_v1')syncGlobalAlert(readAlert())});
+syncGlobalAlert(readAlert());
+function mark(p){cur=p;$('tform').removeAttribute('aria-current');$('tdash').removeAttribute('aria-current');
+ if(p==='form')$('tform').setAttribute('aria-current','page');if(p==='dashboard')$('tdash').setAttribute('aria-current','page')}
+function go(p){
+ if(p==='home'){$('app').style.display='none';$('bar').hidden=true;$('home').style.display='block';mark('home');document.title='Pravah AI';try{history.replaceState(null,'',location.pathname)}catch(e){}return}
+ $('home').style.display='none';$('bar').hidden=false;$('app').style.display='block';
+ var fr=$('fr');if(!fr.getAttribute('src')||cur!==p){fr.src=SRC[p]}
+ mark(p);document.title='Pravah AI: '+({form:'Setup',dashboard:'Dashboard',res:'Reservoir',reservoir:'Reservoir',rivernet:'River Network',river:'River Network',frcst:'Forecast',gr:'Gate Recommendation',ds:'Data Source',el:'Event Log'}[p]||'Dashboard');
+ try{history.replaceState(null,'','#'+p)}catch(e){}}
+function hasCfg(){try{return !!localStorage.getItem('pravah_cfg_v1')}catch(e){return null}}
+function openDash(){if(hasCfg()===false){$('hint').textContent='No saved setup yet. Please complete the setup first.';go('form');return}go('dashboard')}
+['start','start2','navgo'].forEach(function(i){$(i).onclick=function(){go('form')}});
+['open','open2'].forEach(function(i){$(i).onclick=openDash});
+$('logo').onclick=function(){go('home')};
+$('tform').onclick=function(){go('form')};
+$('tdash').onclick=function(){if(cur==='dashboard')return;go('dashboard')};
+document.querySelectorAll('.lnav a').forEach(function(a){a.onclick=function(e){e.preventDefault();var t=$(a.dataset.s);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}});
+window.addEventListener('message',function(e){
+ if(e.source!==$('fr').contentWindow)return;var d=e.data;
+ if(d&&d.pravah==='alert'){syncGlobalAlert(d.alert);return}
+ if(d&&d.pravah==='acknowledge'){acknowledgeDanger();return}
+ if(d&&d.pravah==='go'&&(d.page==='home'||Object.prototype.hasOwnProperty.call(SRC,d.page))){if(d.page==='home'){go('home')}else{var fr=$('fr');if(cur===d.page){fr.src=SRC[d.page]}else{go(d.page)}}return}
+ if(d&&d.pravah==='page'&&(d.page==='form'||Object.prototype.hasOwnProperty.call(SRC,d.page))){mark(d.page);document.title='Pravah AI: '+({form:'Setup',dashboard:'Dashboard',res:'Reservoir',reservoir:'Reservoir',rivernet:'River Network',river:'River Network',frcst:'Forecast',gr:'Gate Recommendation',ds:'Data Source',el:'Event Log'}[d.page]||'Dashboard');try{history.replaceState(null,'','#'+d.page)}catch(x){}}});
+var h=(location.hash||'').replace('#','');if(h==='home'||Object.prototype.hasOwnProperty.call(SRC,h))go(h);
+/* rain drops */
+var dr=$('drops');for(var i=0;i<30;i++){var e=document.createElement('i');e.style.left=(Math.random()*100)+'%';e.style.animationDuration=(2.2+Math.random()*3)+'s';e.style.animationDelay=(-Math.random()*5)+'s';e.style.opacity=.55;dr.appendChild(e)}
+/* scroll reveal */
+var rv=document.querySelectorAll('.rv');
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{root:$('home'),threshold:.12});rv.forEach(function(x){io.observe(x)})}else{rv.forEach(function(x){x.classList.add('in')})}
+/* mini demo */
+var W=[98,100,101.5,103],ST=[['✔','ALL NORMAL','Keep your normal checks. Gates stay closed and the towns are safe.'],['⚠','WARNING','Get ready. The water is near the warning line. Watch the level every 30 minutes.'],['▲','HIGH RISK','Call your supervisor. Open the gates as advised, within the limit the towns can take.'],['✖','DANGER','Call the senior engineer now and warn the towns. Follow the emergency plan.']];
+var rg=$('drange');
+function demo(){var v=+rg.value,lv=v>=101.5?3:v>=100?2:v>=98?1:0;
+ var y=280-((v-90)/(103-90))*(280-20);
+ $('dwater').setAttribute('y',y);$('dwater').setAttribute('height',Math.max(0,280-y));$('dwave').setAttribute('transform','translate(0,'+(y-150)+')');
+ var s=$('dstate');s.className='s'+lv;$('dic').textContent=ST[lv][0];$('dtxt').textContent=ST[lv][1];$('dadv').textContent=ST[lv][2];$('dlevel').textContent=v.toFixed(1)+' m'}
+rg.addEventListener('input',demo);demo();
+})();
+</script>
+</body></html>

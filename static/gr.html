@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRAVAH AI — Gate Recommendation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex antialiased font-sans">
+    <aside class="w-60 bg-[#0b1120] text-slate-300 flex flex-col shrink-0 min-h-screen">
+        <a href="dashboard.html" onclick="navTo('dashboard',event)" class="h-16 flex items-center px-6 border-b border-slate-800 text-white font-bold tracking-wide">PRAVAH AI</a>
+        <nav class="flex-1 py-6 px-3 space-y-1 text-[13px] font-medium">
+            <a href="dashboard.html" onclick="navTo('dashboard',event)" class="block px-3 py-2.5 rounded-md hover:bg-slate-800">Overview</a>
+            <a href="res.html" onclick="navTo('res',event)" class="block px-3 py-2.5 rounded-md hover:bg-slate-800">Reservoir</a>
+            <a href="rivernet.html" onclick="navTo('rivernet',event)" class="block px-3 py-2.5 rounded-md hover:bg-slate-800">River Network</a>
+            <a href="frcst.html" onclick="navTo('frcst',event)" class="block px-3 py-2.5 rounded-md hover:bg-slate-800">Forecast</a>
+            <a href="gr.html" class="block px-3 py-2.5 rounded-md bg-blue-600/10 text-blue-400 border-l-2 border-blue-500">Gate Recommendation</a>
+            <a href="ds.html" onclick="navTo('ds',event)" class="block px-3 py-2.5 rounded-md hover:bg-slate-800">Data Source</a>
+            <a href="el.html" onclick="navTo('el',event)" class="block px-3 py-2.5 rounded-md hover:bg-slate-800">Event Log</a>
+        </nav>
+        <div class="p-4 border-t border-slate-800 text-[11px] text-slate-500">Simulated demo • Version 1.0.0</div>
+    </aside>
+    <main class="flex-1 min-w-0">
+        <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6">
+            <div class="text-sm font-semibold">Tehri Dam <span class="text-slate-400 font-normal">/ Gate Recommendation</span></div>
+            <a href="form.html" onclick="navTo('form',event)" class="text-sm font-semibold text-blue-700 hover:text-blue-900">Simulation setup</a>
+        </header>
+        <div class="p-6 max-w-5xl mx-auto space-y-6">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight">Gate Recommendation</h1>
+                <p class="text-sm text-slate-500 mt-1">A read-only summary based on the saved simulation values.</p>
+            </div>
+            <p id="gate-error" role="alert" class="hidden rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"></p>
+            <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+                <div class="flex items-start gap-3">
+                    <span class="rounded-lg bg-blue-50 text-blue-700 p-2"><i data-lucide="bar-chart-2"></i></span>
+                    <div>
+                        <h2 class="font-semibold text-lg">No automated action required</h2>
+                        <p class="text-sm text-slate-600 mt-1">This demo does not issue gate control commands. Review current conditions and follow approved operating procedures.</p>
+                    </div>
+                </div>
+                <dl class="mt-6 grid gap-4 sm:grid-cols-3">
+                    <div class="rounded-lg bg-slate-50 p-4"><dt class="text-xs uppercase tracking-wide text-slate-500">Current reservoir level</dt><dd id="gate-level" class="mt-1 text-xl font-bold">823.7 m</dd></div>
+                    <div class="rounded-lg bg-slate-50 p-4"><dt class="text-xs uppercase tracking-wide text-slate-500">Warning threshold</dt><dd id="gate-warning" class="mt-1 text-xl font-bold">825 m</dd></div>
+                    <div class="rounded-lg bg-slate-50 p-4"><dt class="text-xs uppercase tracking-wide text-slate-500">Configured gate opening</dt><dd id="gate-opening" class="mt-1 text-xl font-bold">0%</dd></div>
+                </dl>
+            </section>
+            <p class="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><strong>Operator review required.</strong> This simulated recommendation is not operational guidance and must not be used to control real dam gates.</p>
+        </div>
+    </main>
+    <script>
+        function navTo(page, e) {
+            if (e) e.preventDefault();
+            if (window.parent !== window) window.parent.postMessage({ pravah: 'go', page: page }, '*');
+            else location.href = ({home:'index.html',dashboard:'dashboard.html',res:'res.html',rivernet:'rivernet.html',frcst:'frcst.html',gr:'gr.html',ds:'ds.html',el:'el.html',form:'form.html'})[page] || 'dashboard.html';
+        }
+        lucide.createIcons();
+        try {
+            const config = JSON.parse(localStorage.getItem('pravah_cfg_v1') || '{}');
+            const setValue = (id, value, unit) => {
+                const number = Number(value);
+                if (value !== undefined && value !== null && value !== '' && Number.isFinite(number)) {
+                    document.getElementById(id).textContent = number.toLocaleString('en-IN', { maximumFractionDigits: 1 }) + unit;
+                }
+            };
+            setValue('gate-level', config.initialLevel, ' m');
+            setValue('gate-warning', config.warningLevel, ' m');
+            setValue('gate-opening', config.initialGateOpening, '%');
+        } catch (error) {
+            const message = document.getElementById('gate-error');
+            message.textContent = 'Could not load the saved setup: ' + error.message;
+            message.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRAVAH AI — Dam Monitoring Dashboard</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        sidebar: {
+                            DEFAULT: '#0b1120',
+                            hover: '#1e293b',
+                            border: '#1e293b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Charting Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* --- Custom Scrollbars --- */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .sidebar-scroll::-webkit-scrollbar-thumb { background: #334155; }
+        .sidebar-scroll::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+        /* --- Animation Keyframes --- */
+        
+        /* 1. Ken Burns Effect for Banner */
+        @keyframes kenBurns {
+            0% { transform: scale(1) translate(0, 0); }
+            50% { transform: scale(1.08) translate(-1%, 1%); }
+            100% { transform: scale(1) translate(0, 0); }
+        }
+        .animate-ken-burns {
+            animation: kenBurns 30s ease-in-out infinite alternate;
+        }
+
+        /* 2. Staggered Fade-in Up for Dashboard Content */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-enter {
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+        }
+
+        /* 3. Subtle Pulse for Status Indicators */
+        @keyframes softPulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        .animate-soft-pulse {
+            animation: softPulse 2s infinite;
+        }
+
+        /* Animation Delays for Staggering */
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+        .delay-400 { animation-delay: 0.4s; }
+        .delay-500 { animation-delay: 0.5s; }
+        .delay-600 { animation-delay: 0.6s; }
+
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 h-screen flex overflow-hidden antialiased">
+
+    <!-- ========================================== -->
+    <!-- SIDEBAR -->
+    <!-- ========================================== -->
+    <aside class="w-[260px] bg-sidebar text-slate-300 flex flex-col h-full shrink-0 border-r border-sidebar-border z-20">
+        
+        <!-- Logo Area -->
+        <div class="h-16 flex items-center px-6 border-b border-sidebar-border">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="navTo('home')" title="Back to home">
+                <svg width="36" height="36" viewBox="0 0 120 120" role="img" aria-label="Pravah AI logo" xmlns="http://www.w3.org/2000/svg" class="shrink-0"><defs><linearGradient id="pgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b3d66"/><stop offset="1" stop-color="#0e8fb3"/></linearGradient><clipPath id="pcd"><rect x="4" y="4" width="112" height="112" rx="30"/></clipPath></defs><rect x="4" y="4" width="112" height="112" rx="30" fill="url(#pgd)"/><g clip-path="url(#pcd)"><g fill="none" stroke-linecap="round" stroke-width="6"><path d="M-30 92q10-9 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#7fd4f2" opacity=".95"/><path d="M-30 104q10-9 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#bfe9f8" opacity=".6"/></g></g><path d="M40 26v50" stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M45 31h17a17 17 0 0 1 0 34H45" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M62 40c0 0-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11Z" fill="#29b6e8"/><path d="M82 30l8-8m0 0h-6m6 0v6" stroke="#7fd4f2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".9"/></svg>
+                <div>
+                    <h1 class="text-white font-bold text-[15px] tracking-wide leading-tight">PRAVAH AI</h1>
+                    <p class="text-[9px] text-slate-400 font-medium tracking-[0.1em] uppercase mt-0.5">Predict • Protect • Preserve</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Navigation -->
+        <nav class="flex-1 py-6 px-3 space-y-1 overflow-y-auto sidebar-scroll">
+            <a href="#" class="flex items-center gap-3 px-3 py-2.5 bg-blue-600/10 text-blue-400 border-l-2 border-blue-500 rounded-r-md text-[13px] font-medium transition-colors">
+                <i data-lucide="layout-dashboard" class="w-[18px] h-[18px]"></i>
+                Overview
+            </a>
+            
+            <a href="res.html" onclick="navTo('res', event)" class="flex items-center gap-3 px-3 py-2.5 text-slate-400 hover:text-white hover:bg-sidebar-hover rounded-md text-[13px] font-medium transition-colors">
+                <i data-lucide="database" class="w-[18px] h-[18px]"></i>
+                Reservoir
+            </a>
+            
+            <a href="rivernet.html" onclick="navTo('rivernet', event)" class="flex items-center gap-3 px-3 py-2.5 text-slate-400 hover:text-white hover:bg-sidebar-hover rounded-md text-[13px] font-medium transition-colors">
+                <i data-lucide="network" class="w-[18px] h-[18px]"></i>
+                River Network
+            </a>
+            
+            <a href="frcst.html" onclick="navTo('frcst', event)" class="flex items-center gap-3 px-3 py-2.5 text-slate-400 hover:text-white hover:bg-sidebar-hover rounded-md text-[13px] font-medium transition-colors">
+                <i data-lucide="trending-up" class="w-[18px] h-[18px]"></i>
+                Forecast
+            </a>
+            
+            <a href="gr.html" onclick="navTo('gr', event)" class="flex items-center gap-3 px-3 py-2.5 text-slate-400 hover:text-white hover:bg-sidebar-hover rounded-md text-[13px] font-medium transition-colors">
+                <i data-lucide="bar-chart-2" class="w-[18px] h-[18px]"></i>
+                Gate Recommendation
+            </a>
+            
+            <a href="ds.html" onclick="navTo('ds', event)" class="flex items-center gap-3 px-3 py-2.5 text-slate-400 hover:text-white hover:bg-sidebar-hover rounded-md text-[13px] font-medium transition-colors">
+                <i data-lucide="layers" class="w-[18px] h-[18px]"></i>
+                Data Source
+            </a>
+            
+            <a href="el.html" onclick="navTo('el', event)" class="flex items-center gap-3 px-3 py-2.5 text-slate-400 hover:text-white hover:bg-sidebar-hover rounded-md text-[13px] font-medium transition-colors">
+                <i data-lucide="file-text" class="w-[18px] h-[18px]"></i>
+                Event Log
+            </a>
+        </nav>
+
+        <!-- Footer Status -->
+        <div class="p-4 border-t border-sidebar-border bg-sidebar/50">
+            <div class="bg-slate-800/40 rounded-lg p-3 border border-slate-700/50">
+                <div class="flex items-center gap-2 mb-1.5">
+                    <!-- Animated Status Dot -->
+                    <div class="w-2 h-2 rounded-full bg-emerald-500 animate-soft-pulse"></div>
+                    <span class="text-[11px] font-medium text-slate-300">System Online</span>
+                </div>
+                <!-- Updated ID here -->
+                <p id="live-time-sidebar" class="text-[10px] text-slate-500 mb-3 font-medium">Last updated: --</p>
+                <div class="flex items-center justify-between text-[10px] text-slate-500 font-medium">
+                    <span>PRAVAH AI</span>
+                    <span>Version 1.0.0</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ========================================== -->
+    <!-- MAIN WORKSPACE -->
+    <!-- ========================================== -->
+    <main class="flex-1 flex flex-col h-full min-w-0 bg-[#f8fafc]">
+        
+        <!-- Top Navigation Bar -->
+        <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6 shrink-0 z-10">
+            <div class="flex items-center gap-3 text-[13px]">
+                <div class="flex items-center gap-1.5 text-slate-800 font-semibold">
+                    <i data-lucide="map-pin" class="w-4 h-4 text-slate-500"></i>
+                    <span data-b="name">Tehri Dam</span>
+                </div>
+                <div class="w-px h-4 bg-slate-300"></div>
+                <span class="text-slate-500 font-medium" data-b="idTop">Uttarakhand</span>
+            </div>
+            
+            <div class="flex items-center gap-5">
+                <div onclick="navTo('form')" title="Edit dam setup" class="flex items-center gap-2 px-3 py-1.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-full text-[11px] font-semibold cursor-pointer hover:bg-blue-100 transition-colors">
+                    <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+                    Simulation Mode
+                </div>
+                
+                <!-- Updated ID here -->
+                <div id="live-time-top" class="flex items-center gap-2 text-[13px] text-slate-600 font-medium">
+                    <i data-lucide="clock" class="w-4 h-4 text-slate-400"></i>
+                    <span>--</span>
+                </div>
+                
+                <div class="flex items-center gap-3 border-l border-slate-200 pl-5">
+                    <button onclick="navTo('form')" title="Edit dam setup" class="text-slate-400 hover:text-slate-600 transition-colors focus:outline-none">
+                        <i data-lucide="settings" class="w-[18px] h-[18px]"></i>
+                    </button>
+                    <button class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-200 transition-colors focus:outline-none">
+                        <i data-lucide="user" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Content Scroll Area -->
+        <div class="flex-1 overflow-y-auto p-6 scroll-smooth">
+            <div class="max-w-[1600px] mx-auto space-y-6">
+
+                <section id="river-alert-banner" role="alert" aria-live="assertive" class="hidden rounded-xl border-2 p-4">
+                    <div class="flex items-start gap-3">
+                        <span id="river-alert-icon" class="mt-0.5 text-xl font-bold" aria-hidden="true">!</span>
+                        <div class="min-w-0 flex-1">
+                            <h2 id="river-alert-title" class="text-[16px] font-bold"></h2>
+                            <p id="river-alert-action" class="mt-1 text-[13px] font-semibold"></p>
+                            <ul id="river-alert-reasons" class="mt-2 list-disc space-y-1 pl-4 text-[12px] font-medium"></ul>
+                            <p id="river-alert-updated" class="mt-2 text-[10px] font-medium opacity-75"></p>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- A. Dam Overview Banner (Animated) -->
+                <div class="relative h-[220px] rounded-xl overflow-hidden bg-slate-900 shadow-sm border border-slate-800 group animate-enter">
+                    <!-- Animated Background Image -->
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/0/03/Tehri_Dam_India.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original" 
+                         class="absolute inset-0 w-full h-full object-cover object-center opacity-70 animate-ken-burns" 
+                         alt="Tehri Dam Aerial View" />
+                    
+                    <!-- Gradient Overlay for Readability -->
+                    <div class="absolute inset-0 bg-gradient-to-r from-[#0b1120]/95 via-[#0b1120]/75 to-transparent"></div>
+                    
+                    <!-- Banner Content -->
+                    <div class="absolute inset-0 p-7 flex flex-col justify-between">
+                        <div class="animate-enter delay-200">
+                            <div class="flex items-center gap-3 mb-1.5">
+                                <h2 class="text-[28px] font-bold text-white tracking-tight leading-none" data-b="name">Tehri Dam</h2>
+                                <!-- Animated Status Badge -->
+                                <span id="statusBadge" class="px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold uppercase tracking-widest backdrop-blur-sm animate-soft-pulse">Normal</span>
+                            </div>
+                            <p class="text-slate-300 text-[13px] font-medium flex items-center gap-2">
+                                <span data-b="river">Bhagirathi</span>&nbsp;River <span class="w-1 h-1 rounded-full bg-slate-500"></span> <span data-b="idBanner">Uttarakhand</span>
+                            </p>
+                        </div>
+                        
+                        <div class="flex items-end gap-10 animate-enter delay-300">
+                            <div>
+                                <p class="text-slate-400 text-[10px] font-semibold mb-1.5 uppercase tracking-wider">Max. Capacity</p>
+                                <div class="flex items-baseline gap-1.5 text-white">
+                                    <i data-lucide="warehouse" class="w-4 h-4 text-slate-400 mb-0.5"></i>
+                                    <span class="text-[22px] font-bold leading-none tracking-tight" data-b="cap">2,600</span>
+                                    <span class="text-[12px] text-slate-400 font-medium">million m³</span>
+                                </div>
+                            </div>
+                            <div class="w-px h-8 bg-slate-700/50"></div>
+                            <div>
+                                <p class="text-slate-400 text-[10px] font-semibold mb-1.5 uppercase tracking-wider">Current Level</p>
+                                <div class="flex items-baseline gap-1.5 text-white">
+                                    <i data-lucide="waves" class="w-4 h-4 text-slate-400 mb-0.5"></i>
+                                    <span class="text-[22px] font-bold leading-none tracking-tight" data-b="level">823.7</span>
+                                    <span class="text-[12px] text-slate-400 font-medium">m</span>
+                                </div>
+                            </div>
+                            <div class="w-px h-8 bg-slate-700/50"></div>
+                            <div>
+                                <p class="text-slate-400 text-[10px] font-semibold mb-1.5 uppercase tracking-wider">Storage</p>
+                                <div class="flex items-baseline gap-1.5 text-white">
+                                    <i data-lucide="pie-chart" class="w-4 h-4 text-slate-400 mb-0.5"></i>
+                                    <span class="text-[22px] font-bold leading-none tracking-tight" data-b="pct">84%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- B. Main Monitoring Area (Grid) -->
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                    
+                    <!-- LEFT COLUMN (8/12) -->
+                    <div class="xl:col-span-8 space-y-6">
+                        
+                        <!-- C. Reservoir Forecast Chart -->
+                        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 animate-enter delay-400">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="font-semibold text-slate-800 text-[15px] flex items-center gap-2">
+                                    <i data-lucide="line-chart" class="w-[18px] h-[18px] text-blue-500"></i>
+                                    Reservoir Water Level Forecast
+                                </h3>
+                                <div class="flex items-center gap-5 text-[11px] font-medium">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-4 h-[3px] bg-blue-500 rounded-full"></div>
+                                        <span class="text-slate-600">Predicted level</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-4 h-2.5 bg-blue-100 rounded-sm"></div>
+                                        <span class="text-slate-600">Uncertainty range</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-4 h-0 border-t-2 border-dashed border-amber-400"></div>
+                                        <span class="text-slate-600" id="legendWarn">Warning threshold (825 m)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="h-[280px] w-full relative">
+                                <canvas id="forecastChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- D. Measurement Cards -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 animate-enter delay-500">
+                            
+                            <!-- Card 1 -->
+                            <div class="lg:col-span-3 bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between hover:shadow-md transition-shadow duration-300">
+                                <div>
+                                    <div class="flex items-center gap-2 text-slate-500 text-[11px] font-semibold uppercase tracking-wider mb-2">
+                                        <i data-lucide="waves" class="w-3.5 h-3.5 text-blue-500"></i>
+                                        Reservoir Level
+                                    </div>
+                                    <div class="flex items-baseline gap-1">
+                                        <span class="text-[22px] font-bold text-slate-800 tracking-tight" data-b="level">823.7</span>
+                                        <span class="text-[13px] text-slate-500 font-medium">m</span>
+                                    </div>
+                                    <p id="belowWarn" class="text-[11px] text-emerald-600 font-medium mt-1">(1.3 m below warning)</p>
+                                </div>
+                                <div class="mt-4">
+                                    <div class="flex items-center justify-between text-[10px] text-slate-500 font-medium mb-1.5">
+                                        <span data-b="pctCap">84% of capacity</span>
+                                    </div>
+                                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                        <div class="h-full bg-emerald-500 rounded-full" data-bar style="width: 84%"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card 2 -->
+                            <div class="lg:col-span-3 bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between hover:shadow-md transition-shadow duration-300">
+                                <div>
+                                    <div class="flex items-center gap-2 text-slate-500 text-[11px] font-semibold uppercase tracking-wider mb-2">
+                                        <i data-lucide="database" class="w-3.5 h-3.5 text-indigo-500"></i>
+                                        Storage
+                                    </div>
+                                    <div class="flex items-baseline gap-1">
+                                        <span class="text-[22px] font-bold text-slate-800 tracking-tight" data-b="vol">2,428</span>
+                                        <span class="text-[13px] text-slate-500 font-medium" data-b="gross">/ 2,886</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-500 mt-1 font-medium">million m³ <span class="text-emerald-600" data-b="pctParen">(84%)</span></p>
+                                </div>
+                                <div class="mt-4">
+                                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                        <div class="h-full bg-emerald-500 rounded-full" data-bar style="width: 84%"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card 3 -->
+                            <div class="lg:col-span-3 bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between hover:shadow-md transition-shadow duration-300">
+                                <div>
+                                    <div class="flex items-center gap-2 text-slate-500 text-[11px] font-semibold uppercase tracking-wider mb-2">
+                                        <i data-lucide="arrow-down-to-line" class="w-3.5 h-3.5 text-cyan-600"></i>
+                                        Inflow
+                                    </div>
+                                    <div class="flex items-baseline gap-1">
+                                        <span class="text-[22px] font-bold text-slate-800 tracking-tight" data-b="inflow">286</span>
+                                        <span class="text-[13px] text-slate-500 font-medium">m³/s</span>
+                                    </div>
+                                </div>
+                                <p class="text-[10px] text-slate-400 mt-4 font-medium">Last updated: 16 Oct 11:30</p>
+                            </div>
+
+                            <!-- Card 4 -->
+                            <div class="lg:col-span-3 bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between hover:shadow-md transition-shadow duration-300">
+                                <div>
+                                    <div class="flex items-center gap-2 text-slate-500 text-[11px] font-semibold uppercase tracking-wider mb-2">
+                                        <i data-lucide="arrow-up-from-line" class="w-3.5 h-3.5 text-orange-500"></i>
+                                        Outflow
+                                    </div>
+                                    <div class="flex items-baseline gap-1">
+                                        <span class="text-[22px] font-bold text-slate-800 tracking-tight" data-b="outflow">0</span>
+                                        <span class="text-[13px] text-slate-500 font-medium">m³/s</span>
+                                    </div>
+                                </div>
+                                <p class="text-[10px] text-slate-400 mt-4 font-medium">Last updated: 16 Oct 11:30</p>
+                            </div>
+                            
+                            <!-- Card 5 -->
+                            <div class="lg:col-span-4 bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between hover:shadow-md transition-shadow duration-300">
+                                <div>
+                                    <div class="flex items-center gap-2 text-slate-500 text-[11px] font-semibold uppercase tracking-wider mb-2">
+                                        <i data-lucide="columns" class="w-3.5 h-3.5 text-slate-600"></i>
+                                        Gate Openings
+                                    </div>
+                                    <div class="flex items-baseline gap-1">
+                                        <span class="text-[22px] font-bold text-slate-800 tracking-tight" data-b="gate">0%</span>
+                                    </div>
+                                    <p id="gateNote" class="text-[11px] text-slate-500 mt-1 font-medium">(All gates closed)</p>
+                                </div>
+                                 <div class="mt-4">
+                                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                        <div id="gateBar" class="h-full bg-slate-300 rounded-full" style="width: 0%"></div>
+                                    </div>
+                                    <p class="text-[10px] text-slate-400 mt-2 font-medium">Last updated: 16 Oct 11:30</p>
+                                </div>
+                            </div>
+
+                            <!-- Card 6 -->
+                            <div class="lg:col-span-4 bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between hover:shadow-md transition-shadow duration-300">
+                                <div>
+                                    <div class="flex items-center gap-2 text-slate-500 text-[11px] font-semibold uppercase tracking-wider mb-2">
+                                        <i data-lucide="cloud-rain" class="w-3.5 h-3.5 text-blue-400"></i>
+                                        Upstream Rainfall
+                                    </div>
+                                    <div class="flex items-baseline gap-1">
+                                        <span class="text-[22px] font-bold text-slate-800 tracking-tight">0</span>
+                                        <span class="text-[13px] text-slate-500 font-medium">mm / 6 h</span>
+                                    </div>
+                                </div>
+                                <p class="text-[10px] text-slate-400 mt-4 font-medium">Last updated: 16 Oct 11:30</p>
+                            </div>
+
+                            <!-- Card 7 -->
+                            <div class="lg:col-span-4 bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between hover:shadow-md transition-shadow duration-300">
+                                <div>
+                                    <div class="flex items-center gap-2 text-slate-500 text-[11px] font-semibold uppercase tracking-wider mb-2">
+                                        <i data-lucide="waves" class="w-3.5 h-3.5 text-cyan-500"></i>
+                                        Downstream River Level
+                                    </div>
+                                    <div class="flex items-baseline gap-1">
+                                        <span class="text-[22px] font-bold text-slate-800 tracking-tight">3.6</span>
+                                        <span class="text-[13px] text-slate-500 font-medium">m</span>
+                                    </div>
+                                </div>
+                                <p class="text-[10px] text-slate-400 mt-4 font-medium">Last updated: 16 Oct 11:30</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN (4/12) -->
+                    <div class="xl:col-span-4 space-y-6">
+                        
+                        <!-- E1. System Status -->
+                        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 animate-enter delay-400">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-semibold text-slate-800 text-[15px]">System Status</h3>
+                            </div>
+                            <div class="flex items-center gap-2 mb-4">
+                                <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-soft-pulse"></div>
+                                <span class="text-[13px] font-semibold text-slate-700">All Systems Operational</span>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0">
+                                    <div class="flex items-center gap-2.5 text-[13px] text-slate-600 font-medium">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+                                        Reservoir Monitoring
+                                    </div>
+                                    <span class="text-[11px] font-bold text-emerald-600">OK</span>
+                                </div>
+                                <div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0">
+                                    <div class="flex items-center gap-2.5 text-[13px] text-slate-600 font-medium">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+                                        River Network
+                                    </div>
+                                    <span class="text-[11px] font-bold text-emerald-600">OK</span>
+                                </div>
+                                <div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0">
+                                    <div class="flex items-center gap-2.5 text-[13px] text-slate-600 font-medium">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+                                        Weather Feed
+                                    </div>
+                                    <span class="text-[11px] font-bold text-emerald-600">OK</span>
+                                </div>
+                                <div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0">
+                                    <div class="flex items-center gap-2.5 text-[13px] text-slate-600 font-medium">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+                                        Data Ingestion
+                                    </div>
+                                    <span class="text-[11px] font-bold text-emerald-600">OK</span>
+                                </div>
+                            </div>
+                            <button onclick="navTo('ds')" class="w-full mt-5 py-2 text-[12px] font-semibold text-slate-600 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors flex items-center justify-center gap-2">
+                                View Data Sources
+                                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+
+                        <!-- E2. Risk Assessment -->
+                        <div class="bg-amber-50 rounded-xl border border-amber-200 shadow-sm p-5 animate-enter delay-500">
+                            <div class="flex items-start gap-3 mb-4">
+                                <div class="p-1.5 bg-amber-100 rounded-md shrink-0">
+                                    <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>
+                                </div>
+                                <div>
+                                    <h3 id="riskTitle" class="font-semibold text-amber-900 text-[14px] leading-snug">Water Level Approaching Warning Threshold</h3>
+                                    <p class="text-[12px] text-amber-700/90 mt-1.5 leading-relaxed font-medium"><span id="riskText">Current level is 823.7 m, which is 1.3 m below the warning threshold (825 m).</span></p>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-[12px] font-bold text-amber-900">Risk Level</span>
+                                    <span id="riskBadge" class="px-2 py-0.5 bg-emerald-100 text-emerald-700 border border-emerald-200 rounded text-[10px] font-bold uppercase tracking-wider">Low</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="text-[12px] font-bold text-amber-900 mb-2">Key Insights</h4>
+                                <ul class="space-y-1.5 text-[12px] text-amber-800 font-medium">
+                                    <li class="flex items-start gap-2">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 mt-1.5 shrink-0"></span>
+                                        Water level is rising gradually.
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 mt-1.5 shrink-0"></span>
+                                        No significant rainfall in the next 24 hours.
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 mt-1.5 shrink-0"></span>
+                                        Recommended to continue monitoring.
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- E3. Gate Recommendation -->
+                        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 animate-enter delay-600">
+                            <div class="flex items-center gap-2 mb-4">
+                                <i data-lucide="bar-chart-2" class="w-4 h-4 text-slate-500"></i>
+                                <h3 class="font-semibold text-slate-800 text-[15px]">Gate Recommendation</h3>
+                            </div>
+                            
+                            <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 mb-4">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i>
+                                    <span class="text-[12px] font-bold text-slate-700">No automated action required</span>
+                                </div>
+                                <p class="text-[11px] text-slate-500 ml-5.5 font-medium leading-relaxed">Current conditions do not require gate operation.</p>
+                            </div>
+                            
+                            <div class="mb-5">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i>
+                                    <span class="text-[12px] font-bold text-slate-700">Recommended action</span>
+                                </div>
+                                <p class="text-[11px] text-slate-600 ml-5.5 font-medium leading-relaxed">Continue monitoring for rising levels and heavy rainfall.</p>
+                            </div>
+                            
+                            <button onclick="navTo('gr')" class="text-[12px] font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1.5 transition-colors">
+                                View detailed recommendation
+                                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- F. Bottom Information Row -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 animate-enter delay-600">
+                    
+                    <!-- Forecast Data -->
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+                        <div class="flex items-center gap-2 mb-4 text-slate-800 font-semibold text-[13px]">
+                            <i data-lucide="activity" class="w-4 h-4 text-blue-500"></i>
+                            Forecast Data
+                        </div>
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between text-[12px]">
+                                <span class="text-slate-500 font-medium">Forecast horizon</span>
+                                <span class="font-semibold text-slate-800" data-b="horizon">6 – 24 hours</span>
+                            </div>
+                            <div class="flex items-center justify-between text-[12px]">
+                                <span class="text-slate-500 font-medium">Model</span>
+                                <span class="font-semibold text-slate-800 text-right max-w-[180px]">Hydrological + Statistical (Simulated)</span>
+                            </div>
+                            <div class="flex items-center justify-between text-[12px]">
+                                <span class="text-slate-500 font-medium">Next update</span>
+                                <span class="font-semibold text-slate-800">16 Oct 17:30 IST</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Data Sources -->
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+                        <div class="flex items-center gap-2 mb-4 text-slate-800 font-semibold text-[13px]">
+                            <i data-lucide="database" class="w-4 h-4 text-indigo-500"></i>
+                            Data Sources
+                        </div>
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between text-[12px]">
+                                <span class="text-slate-500 font-medium">Weather & Rainfall</span>
+                                <span class="font-semibold text-slate-800">IMD (Simulated)</span>
+                            </div>
+                            <div class="flex items-center justify-between text-[12px]">
+                                <span class="text-slate-500 font-medium">River Flow</span>
+                                <span class="font-semibold text-slate-800">CWC (Simulated)</span>
+                            </div>
+                            <div class="flex items-center justify-between text-[12px]">
+                                <span class="text-slate-500 font-medium">Dam Parameters</span>
+                                <span class="font-semibold text-slate-800"><span data-b="name">Tehri Dam</span> (Simulated)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Additional Info -->
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+                        <div class="flex items-center gap-2 mb-4 text-slate-800 font-semibold text-[13px]">
+                            <i data-lucide="info" class="w-4 h-4 text-slate-500"></i>
+                            Additional Info
+                        </div>
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between text-[12px]">
+                                <span class="text-slate-500 font-medium">Commissioned / built</span>
+                                <span class="font-semibold text-slate-800" data-b="year">1978</span>
+                            </div>
+                            <div class="flex items-center justify-between text-[12px]">
+                                <span class="text-slate-500 font-medium">Dam type</span>
+                                <span class="font-semibold text-slate-800 text-right" data-b="type">Concrete Gravity Dam</span>
+                            </div>
+                            <div class="flex items-center justify-between text-[12px]">
+                                <span class="text-slate-500 font-medium">Total height</span>
+                                <span class="font-semibold text-slate-800" data-b="height">260.5 m</span>
+                            </div>
+                             <div class="flex items-center justify-between text-[12px]">
+                                <span class="text-slate-500 font-medium">Catchment area</span>
+                                <span class="font-semibold text-slate-800" data-b="catch">7,540 km²</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- SCRIPTS -->
+    <!-- ========================================== -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // ==========================================
+        // REAL-TIME CLOCK (INDIA STANDARD TIME)
+        // ==========================================
+        function updateISTClock() {
+            const now = new Date();
+            
+            // Format options for India Standard Time
+            const options = {
+                timeZone: 'Asia/Kolkata',
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            };
+            
+            const formatter = new Intl.DateTimeFormat('en-GB', options);
+            const parts = formatter.formatToParts(now);
+            
+            const getPart = (type) => parts.find(p => p.type === type)?.value;
+            
+            const day = getPart('day');
+            const month = getPart('month');
+            const year = getPart('year');
+            const hour = getPart('hour');
+            const minute = getPart('minute');
+            const second = getPart('second');
+            
+            const dateStr = `${day} ${month} ${year}`;
+            const timeStr = `${hour}:${minute}:${second} IST`;
+            
+            // Update Top Navigation Bar
+            const topBar = document.getElementById('live-time-top');
+            if (topBar) {
+                // Re-inject the icon alongside the text
+                topBar.innerHTML = `<i data-lucide="clock" class="w-4 h-4 text-slate-400"></i><span>${dateStr} ${timeStr}</span>`;
+            }
+            
+            // Update Sidebar Footer (without seconds to keep it clean)
+            const sidebar = document.getElementById('live-time-sidebar');
+            if (sidebar) {
+                sidebar.textContent = `Last updated: ${dateStr}, ${hour}:${minute} IST`;
+            }
+        }
+        
+        // Initialize clock immediately and update every second
+        updateISTClock();
+        setInterval(updateISTClock, 1000);
+
+        // ==========================================
+        // FORECAST CHART
+        // ==========================================
+        const ctx = document.getElementById('forecastChart').getContext('2d');
+
+        // Gradient for the uncertainty range fill
+        const gradientUncertainty = ctx.createLinearGradient(0, 0, 0, 300);
+        gradientUncertainty.addColorStop(0, 'rgba(59, 130, 246, 0.15)'); 
+        gradientUncertainty.addColorStop(1, 'rgba(59, 130, 246, 0.01)'); 
+
+        const forecastChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Now', '+3h', '+6h', '+9h', '+12h', '+18h', '+24h'],
+                datasets: [
+                    {
+                        label: 'Uncertainty range',
+                        data: [823.7, 823.8, 823.9, 824.0, 824.1, 824.2, 824.4],
+                        borderColor: 'transparent',
+                        backgroundColor: gradientUncertainty,
+                        fill: '+1', 
+                        pointRadius: 0,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Uncertainty range bottom',
+                        data: [823.6, 823.6, 823.7, 823.7, 823.8, 823.8, 823.9],
+                        borderColor: 'transparent',
+                        backgroundColor: 'transparent',
+                        pointRadius: 0,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Predicted level',
+                        data: [823.7, 823.8, 823.85, 823.9, 823.95, 824.1, 824.4],
+                        borderColor: '#3b82f6',
+                        backgroundColor: '#3b82f6',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#ffffff',
+                        pointBorderColor: '#3b82f6',
+                        pointBorderWidth: 2,
+                        pointRadius: 3.5,
+                        pointHoverRadius: 6,
+                        tension: 0.4,
+                        fill: false
+                    },
+                    {
+                        label: 'Warning threshold (825 m)',
+                        data: [825, 825, 825, 825, 825, 825, 825],
+                        borderColor: '#f59e0b',
+                        borderWidth: 1.5,
+                        borderDash: [6, 4],
+                        pointRadius: 0,
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 1500,
+                    easing: 'easeOutQuart'
+                },
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                plugins: {
+                    legend: {
+                        display: false 
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                        titleFont: { family: 'Inter', size: 12, weight: '600' },
+                        bodyFont: { family: 'Inter', size: 12, weight: '500' },
+                        padding: 12,
+                        cornerRadius: 6,
+                        displayColors: true,
+                        boxPadding: 4,
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label === 'Uncertainty range bottom') return null;
+                                if (label === 'Uncertainty range') label = 'Forecast Range';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed.y !== null) {
+                                    label += context.parsed.y + ' m';
+                                }
+                                return label;
+                            }
+                        },
+                        filter: function(tooltipItem) {
+                            return tooltipItem.datasetIndex !== 1; 
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            display: false,
+                            drawBorder: false
+                        },
+                        ticks: {
+                            font: { family: 'Inter', size: 11, weight: '500' },
+                            color: '#64748b'
+                        }
+                    },
+                    y: {
+                        min: 820,
+                        max: 828,
+                        grid: {
+                            color: '#f1f5f9',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            font: { family: 'Inter', size: 11, weight: '500' },
+                            color: '#64748b',
+                            stepSize: 2,
+                            callback: function(value) {
+                                return value;
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Water Level (m)',
+                            font: { family: 'Inter', size: 11, weight: '600' },
+                            color: '#64748b',
+                            padding: { bottom: 10 }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+
+    <script>
+        // ==========================================
+        // PRAVAH INTEGRATION: read the saved setup and fill the dashboard
+        // ==========================================
+        function navTo(page, e) {
+            if (e) e.preventDefault();
+            if (window.parent !== window) window.parent.postMessage({ pravah: 'go', page: page }, '*');
+            else location.href = ({home:'index.html',dashboard:'dashboard.html',res:'res.html',rivernet:'rivernet.html',frcst:'frcst.html',gr:'gr.html',ds:'ds.html',el:'el.html',form:'form.html'})[page] || 'dashboard.html';
+        }
+        const initialStatusBadge = document.getElementById('statusBadge');
+        let dashboardBaseStatus = initialStatusBadge
+            ? { text: initialStatusBadge.textContent.trim(), className: initialStatusBadge.className, title: initialStatusBadge.title }
+            : null;
+        function syncDashboardDamStatus(alertData) {
+            const badge = document.getElementById('statusBadge');
+            if (!badge) return;
+            if (!alertData || !Number.isInteger(alertData.level) || alertData.level === 0) {
+                if (dashboardBaseStatus) {
+                    badge.textContent = dashboardBaseStatus.text;
+                    badge.className = dashboardBaseStatus.className;
+                    badge.title = dashboardBaseStatus.title;
+                }
+                return;
+            }
+            const statuses = {
+                1: ['Warning', 'bg-amber-500/20 text-amber-300 border-amber-500/30'],
+                2: ['High risk', 'bg-orange-500/20 text-orange-300 border-orange-500/30'],
+                3: ['Danger', 'bg-red-500/20 text-red-300 border-red-500/30']
+            };
+            const status = statuses[alertData.level];
+            if (!status) return;
+            badge.textContent = status[0];
+            badge.className = 'px-2.5 py-0.5 rounded border text-[10px] font-bold uppercase tracking-widest backdrop-blur-sm animate-soft-pulse ' + status[1];
+            badge.title = 'Overall status reflects the active River Network simulation alert.';
+        }
+        function updateRiverAlertBanner() {
+            const banner = document.getElementById('river-alert-banner');
+            let alertData;
+            try {
+                const saved = localStorage.getItem('pravah_river_alert_v1');
+                if (!saved) { banner.classList.add('hidden'); syncDashboardDamStatus(null); return; }
+                alertData = JSON.parse(saved);
+            } catch (error) {
+                banner.className = 'rounded-xl border-2 border-red-500 bg-red-50 p-4 text-red-900';
+                document.getElementById('river-alert-title').textContent = 'River alert unavailable';
+                document.getElementById('river-alert-action').textContent = 'Could not load the saved river alert: ' + error.message;
+                document.getElementById('river-alert-reasons').replaceChildren();
+                document.getElementById('river-alert-updated').textContent = '';
+                syncDashboardDamStatus(null);
+                return;
+            }
+            if (!alertData || !Number.isInteger(alertData.level) || alertData.level < 0 || alertData.level > 3) {
+                banner.classList.add('hidden');
+                syncDashboardDamStatus(null);
+                return;
+            }
+            syncDashboardDamStatus(alertData);
+            if (alertData.level < 2) { banner.classList.add('hidden'); return; }
+
+            const danger = alertData.level === 3;
+            banner.className = 'rounded-xl border-2 p-4 ' + (danger
+                ? 'border-red-500 bg-red-50 text-red-900'
+                : 'border-orange-400 bg-orange-50 text-orange-950');
+            document.getElementById('river-alert-icon').textContent = danger ? '!' : '▲';
+            document.getElementById('river-alert-title').textContent = 'River network alert: ' + alertData.title;
+            document.getElementById('river-alert-action').textContent = alertData.action || '';
+            const reasons = document.getElementById('river-alert-reasons');
+            reasons.replaceChildren();
+            if (Array.isArray(alertData.reasons)) {
+                alertData.reasons.forEach(reason => {
+                    if (typeof reason !== 'string') return;
+                    const item = document.createElement('li');
+                    item.textContent = reason;
+                    reasons.appendChild(item);
+                });
+            }
+            const updated = alertData.updatedAt ? new Date(alertData.updatedAt) : null;
+            document.getElementById('river-alert-updated').textContent =
+                updated && !Number.isNaN(updated.getTime()) ? 'Updated ' + updated.toLocaleString() : '';
+        }
+        updateRiverAlertBanner();
+        window.addEventListener('storage', event => {
+            if (event.key === 'pravah_river_alert_v1') updateRiverAlertBanner();
+        });
+        (function applyConfig() {
+            let c = null;
+            try { c = JSON.parse(localStorage.getItem('pravah_cfg_v1') || 'null'); } catch (e) {}
+            if (window.parent !== window) window.parent.postMessage({ pravah: 'page', page: 'dashboard' }, '*');
+            if (!c) return; // no setup saved: keep the built-in Tehri Dam example
+            const n = k => { const v = parseFloat(c[k]); return isNaN(v) ? null : v; };
+            const fmt = (v, d) => v.toLocaleString('en-IN', { maximumFractionDigits: d === undefined ? 1 : d });
+            const set = (key, text) => document.querySelectorAll('[data-b="' + key + '"]').forEach(el => { el.textContent = text; });
+            const TYPES = { gravity:'Concrete Gravity Dam', arch:'Concrete Arch Dam', earthfill:'Earthfill Dam', rockfill:'Rockfill Dam' };
+
+            if (c.damName) set('name', c.damName);
+            if (c.riverName) set('river', c.riverName);
+            if (c.damId) { set('idTop', c.damId); set('idBanner', c.damId); }
+            if (c.damType && TYPES[c.damType]) set('type', TYPES[c.damType]);
+            if (n('constructionYear') !== null) set('year', String(n('constructionYear')));
+            if (n('damHeight') !== null) set('height', fmt(n('damHeight')) + ' m');
+            if (n('catchmentArea') !== null) set('catch', fmt(n('catchmentArea'), 0) + ' km²');
+            if (c.forecastHorizon) set('horizon', 'up to ' + c.forecastHorizon + ' hours');
+
+            const level = n('initialLevel'), warn = n('warningLevel'), danger = n('dangerLevel'),
+                  crit = n('criticalLevel'), vol = n('initialVolume'), gross = n('totalStorage'),
+                  inflow = n('initialInflow'), outflow = n('initialOutflow'), gate = n('initialGateOpening'),
+                  frl = n('frl'), mddl = n('mddl');
+
+            if (gross !== null) { set('cap', fmt(gross, 0)); set('gross', '/ ' + fmt(gross, 0)); }
+            if (vol !== null) set('vol', fmt(vol, 0));
+            let pct = null;
+            if (vol !== null && gross) pct = Math.max(0, Math.min(100, vol / gross * 100));
+            else if (level !== null && frl !== null && mddl !== null && frl > mddl) pct = Math.max(0, Math.min(100, (level - mddl) / (frl - mddl) * 100));
+            if (pct !== null) {
+                const p = Math.round(pct);
+                set('pct', p + '%'); set('pctCap', p + '% of capacity'); set('pctParen', '(' + p + '%)');
+                document.querySelectorAll('[data-bar]').forEach(b => { b.style.width = p + '%'; });
+            }
+            if (level !== null) set('level', fmt(level));
+            if (inflow !== null) set('inflow', fmt(inflow, 0));
+            if (outflow !== null) set('outflow', fmt(outflow, 0));
+            if (gate !== null) {
+                set('gate', fmt(gate, 0) + '%');
+                document.getElementById('gateNote').textContent = gate === 0 ? '(All gates closed)' : '(Gates partly open)';
+                const gb = document.getElementById('gateBar'); gb.style.width = Math.min(100, gate) + '%';
+                if (gate > 0) gb.className = 'h-full bg-blue-500 rounded-full';
+            }
+
+            // Risk level from the thresholds entered in setup
+            const badge = document.getElementById('riskBadge'), statusB = document.getElementById('statusBadge'),
+                  title = document.getElementById('riskTitle'), txt = document.getElementById('riskText'),
+                  below = document.getElementById('belowWarn');
+            const BADGE = {
+              ok:   ['Low',      'bg-emerald-100 text-emerald-700 border-emerald-200', 'Normal',   'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'],
+              warn: ['Warning',  'bg-amber-100 text-amber-800 border-amber-300',       'Warning',  'bg-amber-500/20 text-amber-300 border-amber-500/30'],
+              high: ['High',     'bg-orange-100 text-orange-800 border-orange-300',    'High risk','bg-orange-500/20 text-orange-300 border-orange-500/30'],
+              crit: ['Critical', 'bg-red-100 text-red-700 border-red-300',             'Critical', 'bg-red-500/20 text-red-300 border-red-500/30']
+            };
+            function setRisk(k) {
+                const b = BADGE[k];
+                badge.textContent = b[0];
+                badge.className = 'px-2 py-0.5 border rounded text-[10px] font-bold uppercase tracking-wider ' + b[1];
+                statusB.textContent = b[2];
+                statusB.className = 'px-2.5 py-0.5 rounded border text-[10px] font-bold uppercase tracking-widest backdrop-blur-sm animate-soft-pulse ' + b[3];
+                dashboardBaseStatus = { text: b[2], className: statusB.className, title: '' };
+            }
+            if (level !== null && warn !== null) {
+                const gap = warn - level;
+                if (crit !== null && level >= crit) { setRisk('crit'); title.textContent = 'Water Level at Critical Level'; txt.textContent = 'Current level is ' + fmt(level) + ' m, at or above the critical level (' + fmt(crit) + ' m). Follow the emergency plan.'; below.textContent = '(' + fmt(level - warn) + ' m above warning)'; below.className = 'text-[11px] text-red-600 font-medium mt-1'; }
+                else if (danger !== null && level >= danger) { setRisk('high'); title.textContent = 'Water Level Above Danger Level'; txt.textContent = 'Current level is ' + fmt(level) + ' m, above the danger level (' + fmt(danger) + ' m).'; below.textContent = '(' + fmt(level - warn) + ' m above warning)'; below.className = 'text-[11px] text-orange-600 font-medium mt-1'; }
+                else if (level >= warn) { setRisk('warn'); title.textContent = 'Water Level Above Warning Threshold'; txt.textContent = 'Current level is ' + fmt(level) + ' m, above the warning threshold (' + fmt(warn) + ' m).'; below.textContent = '(' + fmt(level - warn) + ' m above warning)'; below.className = 'text-[11px] text-amber-600 font-medium mt-1'; }
+                else { setRisk('ok'); title.textContent = 'Water Level Approaching Warning Threshold'; txt.textContent = 'Current level is ' + fmt(level) + ' m, which is ' + fmt(gap) + ' m below the warning threshold (' + fmt(warn) + ' m).'; below.textContent = '(' + fmt(gap) + ' m below warning)'; below.className = 'text-[11px] text-emerald-600 font-medium mt-1'; }
+            }
+
+            // Forecast chart: same illustrative gentle rise as before, re-based on the entered level and warning line
+            if (level !== null) {
+                const H = n('forecastHorizon') || 24, steps = [0, .125, .25, .375, .5, .75, 1];
+                const total = 0.7; // simulated rise over the horizon (m)
+                const pred = steps.map(f => +(level + total * f).toFixed(2));
+                forecastChart.data.labels = steps.map((f, i) => i === 0 ? 'Now' : '+' + Math.round(H * f) + 'h');
+                forecastChart.data.datasets[0].data = pred.map(v => +(v + 0.1 + 0.3 * (v - level)).toFixed(2));
+                forecastChart.data.datasets[1].data = pred.map(v => +(v - 0.1 - 0.1 * (v - level)).toFixed(2));
+                forecastChart.data.datasets[2].data = pred;
+                const hi = Math.max(level + 2, warn !== null ? warn + 2 : 0);
+                forecastChart.options.scales.y.min = Math.floor(Math.min(level, warn !== null ? warn : level) - 4);
+                forecastChart.options.scales.y.max = Math.ceil(hi);
+                forecastChart.options.scales.y.ticks.stepSize = 2;
+            }
+            if (warn !== null) {
+                forecastChart.data.datasets[3].data = forecastChart.data.labels.map(() => warn);
+                forecastChart.data.datasets[3].label = 'Warning threshold (' + fmt(warn) + ' m)';
+                document.getElementById('legendWarn').textContent = 'Warning threshold (' + fmt(warn) + ' m)';
+            }
+            forecastChart.update();
+        })();
+        updateRiverAlertBanner();
+    </script>
+</body>
+</html>

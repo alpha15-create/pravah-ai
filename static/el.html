@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRAVAH AI — Event Log</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex antialiased font-sans">
+    <aside class="w-60 bg-[#0b1120] text-slate-300 flex flex-col shrink-0 min-h-screen">
+        <a href="dashboard.html" onclick="navTo('dashboard',event)" class="h-16 flex items-center px-6 border-b border-slate-800 text-white font-bold tracking-wide">PRAVAH AI</a>
+        <nav class="flex-1 py-6 px-3 space-y-1 text-[13px] font-medium">
+            <a href="dashboard.html" onclick="navTo('dashboard',event)" class="block px-3 py-2.5 rounded-md hover:bg-slate-800">Overview</a>
+            <a href="res.html" onclick="navTo('res',event)" class="block px-3 py-2.5 rounded-md hover:bg-slate-800">Reservoir</a>
+            <a href="rivernet.html" onclick="navTo('rivernet',event)" class="block px-3 py-2.5 rounded-md hover:bg-slate-800">River Network</a>
+            <a href="frcst.html" onclick="navTo('frcst',event)" class="block px-3 py-2.5 rounded-md hover:bg-slate-800">Forecast</a>
+            <a href="gr.html" onclick="navTo('gr',event)" class="block px-3 py-2.5 rounded-md hover:bg-slate-800">Gate Recommendation</a>
+            <a href="ds.html" onclick="navTo('ds',event)" class="block px-3 py-2.5 rounded-md hover:bg-slate-800">Data Source</a>
+            <a href="el.html" class="block px-3 py-2.5 rounded-md bg-blue-600/10 text-blue-400 border-l-2 border-blue-500">Event Log</a>
+        </nav>
+        <div class="p-4 border-t border-slate-800 text-[11px] text-slate-500">Simulated demo • Version 1.0.0</div>
+    </aside>
+    <main class="flex-1 min-w-0">
+        <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6">
+            <div class="text-sm font-semibold">Tehri Dam <span class="text-slate-400 font-normal">/ Event Log</span></div>
+            <a href="dashboard.html" onclick="navTo('dashboard',event)" class="text-sm font-semibold text-blue-700 hover:text-blue-900">Back to overview</a>
+        </header>
+        <div class="p-6 max-w-5xl mx-auto space-y-6">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight">Event Log</h1>
+                <p class="text-sm text-slate-500 mt-1">River Network alert events saved in this browser.</p>
+            </div>
+            <p id="event-error" role="alert" class="hidden rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"></p>
+            <section id="event-list" class="space-y-3" aria-live="polite"></section>
+        </div>
+    </main>
+    <script>
+        function navTo(page, e) {
+            if (e) e.preventDefault();
+            if (window.parent !== window) window.parent.postMessage({ pravah: 'go', page: page }, '*');
+            else location.href = ({home:'index.html',dashboard:'dashboard.html',res:'res.html',rivernet:'rivernet.html',frcst:'frcst.html',gr:'gr.html',ds:'ds.html',el:'el.html',form:'form.html'})[page] || 'dashboard.html';
+        }
+        lucide.createIcons();
+        const list = document.getElementById('event-list');
+        function renderEvents() {
+            list.replaceChildren();
+            let alertData;
+            try {
+                alertData = JSON.parse(localStorage.getItem('pravah_river_alert_v1') || 'null');
+            } catch (error) {
+                const message = document.getElementById('event-error');
+                message.textContent = 'Could not load the saved river alert: ' + error.message;
+                message.classList.remove('hidden');
+                return;
+            }
+            if (!alertData || !Number.isInteger(alertData.level) || alertData.level < 1 || alertData.level > 3) {
+                const empty = document.createElement('div');
+                empty.className = 'rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500';
+                empty.textContent = 'No river alert events have been recorded in this browser.';
+                list.appendChild(empty);
+                return;
+            }
+            const card = document.createElement('article');
+            card.className = 'rounded-xl border border-slate-200 bg-white p-5 shadow-sm';
+            const title = document.createElement('h2');
+            title.className = 'font-semibold text-slate-900';
+            title.textContent = alertData.title || 'River Network alert';
+            const detail = document.createElement('p');
+            detail.className = 'mt-2 text-sm text-slate-600';
+            detail.textContent = alertData.action || 'Alert recorded from the River Network simulation.';
+            const timestamp = document.createElement('p');
+            timestamp.className = 'mt-3 text-xs text-slate-500';
+            const date = alertData.updatedAt ? new Date(alertData.updatedAt) : null;
+            timestamp.textContent = date && !Number.isNaN(date.getTime()) ? 'Updated ' + date.toLocaleString() : 'Timestamp unavailable';
+            card.append(title, detail, timestamp);
+            list.appendChild(card);
+        }
+        renderEvents();
+        window.addEventListener('storage', event => {
+            if (event.key === 'pravah_river_alert_v1' || event.key === null) renderEvents();
+        });
+    </script>
+</body>
+</html>

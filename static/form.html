@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRAVAH AI — Secure Dam Registry</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        navy: { 800: '#0f172a', 900: '#020617' }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* --- Animations --- */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        @keyframes scan {
+            0% { transform: translateY(-100%); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(1000%); opacity: 0; }
+        }
+
+        .animate-enter { opacity: 0; animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .security-pulse { animation: pulse-ring 2s infinite; }
+        
+        /* Security Scanning Line Effect */
+        .scanning-container { position: relative; overflow: hidden; }
+        .scanline {
+            position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.8), transparent);
+            animation: scan 3s linear infinite; z-index: 50; pointer-events: none;
+        }
+
+        /* Input styling */
+        input, select, textarea { transition: all 0.2s ease-in-out; }
+        input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        
+        /* Checkmark Animation */
+        .checkmark-circle { stroke-dasharray: 166; stroke-dashoffset: 166; animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards; }
+        .checkmark-check { stroke-dasharray: 48; stroke-dashoffset: 48; animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards; }
+        @keyframes stroke { 100% { stroke-dashoffset: 0; } }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* Sticky Nav highlight */
+        .nav-item.active { color: #2563eb; font-weight: 600; border-left-color: #2563eb; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col relative overflow-x-hidden">
+
+    <!-- Scroll Progress Bar -->
+    <div id="progressBar" class="fixed top-0 left-0 h-1 bg-blue-600 z-50 transition-all duration-300" style="width: 0%;"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm animate-enter" style="animation-delay: 0s;">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <a href="#" onclick="navTo('home',event)" class="flex items-center gap-2 text-slate-500 hover:text-blue-600 transition-colors text-sm font-medium group">
+                    <i data-lucide="arrow-left" class="w-4 h-4 group-hover:-translate-x-1 transition-transform"></i>
+                    Abort & Return
+                </a>
+                <div class="h-5 w-px bg-slate-300 hidden sm:block"></div>
+                <div class="hidden sm:flex items-center gap-2">
+                    <svg width="28" height="28" viewBox="0 0 120 120" role="img" aria-label="Pravah AI logo" xmlns="http://www.w3.org/2000/svg" class="shrink-0"><defs><linearGradient id="pgf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b3d66"/><stop offset="1" stop-color="#0e8fb3"/></linearGradient><clipPath id="pcf"><rect x="4" y="4" width="112" height="112" rx="30"/></clipPath></defs><rect x="4" y="4" width="112" height="112" rx="30" fill="url(#pgf)"/><g clip-path="url(#pcf)"><g fill="none" stroke-linecap="round" stroke-width="6"><path d="M-30 92q10-9 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#7fd4f2" opacity=".95"/><path d="M-30 104q10-9 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" stroke="#bfe9f8" opacity=".6"/></g></g><path d="M40 26v50" stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M45 31h17a17 17 0 0 1 0 34H45" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M62 40c0 0-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11Z" fill="#29b6e8"/><path d="M82 30l8-8m0 0h-6m6 0v6" stroke="#7fd4f2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".9"/></svg>
+                    <span class="font-bold text-navy-900 tracking-tight">PRAVAH AI</span>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4 text-sm">
+                <div class="hidden md:flex items-center gap-2 text-slate-500 text-xs font-mono bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
+                    <i data-lucide="clock" class="w-3 h-3"></i>
+                    <span id="session-expiry" role="status" aria-live="polite">Session Expires: 15:00</span>
+                </div>
+                <div class="hidden md:flex items-center gap-1.5 px-3 py-1 bg-slate-100 border border-slate-200 rounded-full">
+                    <i data-lucide="lock" class="w-3 h-3 text-slate-500"></i>
+                    <span class="text-slate-600 font-mono text-[10px] tracking-wide">TLS 1.3 | AES-256-GCM</span>
+                </div>
+                <div class="flex items-center gap-1.5 px-3 py-1 bg-red-50 border border-red-200 rounded-full">
+                    <div class="w-2 h-2 rounded-full bg-red-500 security-pulse"></div>
+                    <span class="text-red-700 font-semibold text-xs tracking-wide">Restricted Access</span>
+                </div>
+                <div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-200 cursor-pointer transition-colors">
+                    <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex gap-8 relative">
+        
+        <!-- Left Sidebar Navigation (Sticky) -->
+        <aside class="hidden lg:block w-64 shrink-0 animate-enter" style="animation-delay: 0.1s;">
+            <div class="sticky top-24 space-y-1">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4 px-3">Form Sections</h3>
+                <a href="#section-a" class="nav-item block px-3 py-2 text-sm text-slate-600 hover:text-blue-600 border-l-2 border-transparent transition-all">A. Basic Infrastructure</a>
+                <a href="#section-b" class="nav-item block px-3 py-2 text-sm text-slate-600 hover:text-blue-600 border-l-2 border-transparent transition-all">B. Hydrology & Topography</a>
+                <a href="#section-c" class="nav-item block px-3 py-2 text-sm text-slate-600 hover:text-blue-600 border-l-2 border-transparent transition-all">C. Structural Mechanics</a>
+                <a href="#section-d" class="nav-item block px-3 py-2 text-sm text-slate-600 hover:text-blue-600 border-l-2 border-transparent transition-all">D. Telemetry & SCADA</a>
+                <a href="#section-e" class="nav-item block px-3 py-2 text-sm text-slate-600 hover:text-blue-600 border-l-2 border-transparent transition-all">E. Safety Thresholds</a>
+                <a href="#section-f" class="nav-item block px-3 py-2 text-sm text-slate-600 hover:text-blue-600 border-l-2 border-transparent transition-all">F. Cryptographic Auth</a>
+                
+                <div class="mt-8 p-4 bg-blue-50 border border-blue-100 rounded-xl">
+                    <div class="flex items-center gap-2 text-blue-800 font-semibold text-sm mb-2">
+                        <i data-lucide="fingerprint" class="w-4 h-4"></i>
+                        Security Score
+                    </div>
+                    <div class="w-full bg-blue-200 rounded-full h-2 mb-2">
+                        <div class="bg-blue-600 h-2 rounded-full" style="width: 100%"></div>
+                    </div>
+                    <p class="text-xs text-blue-700">Environment verified. Client certificate valid.</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Form Container -->
+        <div class="flex-1 max-w-4xl scanning-container">
+            <div class="scanline"></div> <!-- Simulated Security Scanner -->
+
+            <div class="mb-8 animate-enter" style="animation-delay: 0.1s;">
+                <div class="flex items-center gap-3 mb-2">
+                    <h1 class="text-2xl font-bold text-navy-900 tracking-tight">Register New Dam Asset</h1>
+                    <span class="px-2.5 py-0.5 rounded-full bg-slate-800 text-white text-[10px] font-bold uppercase tracking-wider">Admin Level 4</span>
+                    <button type="button" onclick="loadExample()" class="ml-auto text-xs font-semibold text-blue-600 hover:text-blue-700 border border-blue-200 bg-blue-50 rounded-full px-3 py-1">Load Tehri Dam example</button>
+                </div>
+                <p class="text-slate-500 text-sm max-w-3xl">Enter the precise structural, hydrological, and telemetry data. All fields marked <span class="text-red-500">*</span> are mandatory. Mismatched parameters will trigger a structural validation failure.</p>
+            </div>
+
+            <form id="damRegistrationForm" class="space-y-8" onsubmit="handleSubmit(event)">
+                
+                <!-- SECTION A: Basic Infrastructure -->
+                <section id="section-a" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden animate-enter hover:shadow-md transition-shadow duration-300 scroll-mt-24" style="animation-delay: 0.2s;">
+                    <div class="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center gap-2">
+                        <i data-lucide="building-2" class="w-4 h-4 text-blue-600"></i>
+                        <h2 class="font-semibold text-navy-900 text-sm uppercase tracking-wide">A. Basic Infrastructure & Identity</h2>
+                    </div>
+                    <div class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="space-y-1.5">
+                            <label for="damName" class="text-sm font-medium text-slate-700">Dam Name <span class="text-red-500">*</span></label>
+                            <input type="text" id="damName" required class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none text-sm" placeholder="e.g. Tehri Dam">
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="damId" class="text-sm font-medium text-slate-700">Registry ID <span class="text-red-500">*</span></label>
+                            <input type="text" id="damId" required class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none text-sm font-mono" placeholder="e.g. IND-UK-THR-001">
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="riverName" class="text-sm font-medium text-slate-700">River System <span class="text-red-500">*</span></label>
+                            <input type="text" id="riverName" required class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none text-sm" placeholder="e.g. Bhagirathi">
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="damType" class="text-sm font-medium text-slate-700">Dam Typology</label>
+                            <select id="damType" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm bg-white">
+                                <option value="">Select type...</option>
+                                <option value="gravity">Concrete Gravity</option>
+                                <option value="arch">Concrete Arch</option>
+                                <option value="earthfill">Earthfill</option>
+                                <option value="rockfill">Rockfill</option>
+                            </select>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="constructionYear" class="text-sm font-medium text-slate-700">Commissioned Year</label>
+                            <input type="number" id="constructionYear" min="1800" max="2100" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="e.g. 2006">
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="damHeight" class="text-sm font-medium text-slate-700">Structural Height</label>
+                            <div class="relative">
+                                <input type="number" id="damHeight" step="any" class="w-full h-10 pl-3 pr-10 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="260.5">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs font-medium">m</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="crestLength" class="text-sm font-medium text-slate-700">Crest Length</label>
+                            <div class="relative">
+                                <input type="number" id="crestLength" step="any" class="w-full h-10 pl-3 pr-10 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="575">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs font-medium">m</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="latitude" class="text-sm font-medium text-slate-700">Latitude</label>
+                            <input type="number" id="latitude" step="any" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="30.377">
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="longitude" class="text-sm font-medium text-slate-700">Longitude</label>
+                            <input type="number" id="longitude" step="any" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="78.480">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION B: Hydrology & Topography -->
+                <section id="section-b" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden animate-enter hover:shadow-md transition-shadow duration-300 scroll-mt-24" style="animation-delay: 0.3s;">
+                    <div class="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center gap-2">
+                        <i data-lucide="droplets" class="w-4 h-4 text-blue-600"></i>
+                        <h2 class="font-semibold text-navy-900 text-sm uppercase tracking-wide">B. Hydrology & Reservoir Topography</h2>
+                    </div>
+                    <div class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="space-y-1.5 lg:col-span-2">
+                            <label for="catchmentArea" class="text-sm font-medium text-slate-700">Catchment Area <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <input type="number" id="catchmentArea" step="any" required class="w-full h-10 pl-3 pr-10 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="7540">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs font-medium">km²</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="maxFloodVolume" class="text-sm font-medium text-slate-700">Max Design Flood</label>
+                            <div class="relative">
+                                <input type="number" id="maxFloodVolume" step="any" class="w-full h-10 pl-3 pr-14 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="5400">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs font-medium">m³/s</span>
+                            </div>
+                        </div>
+                        
+                        <div class="lg:col-span-4 border-t border-slate-100 my-2"></div>
+
+                        <div class="space-y-1.5">
+                            <label for="totalStorage" class="text-sm font-medium text-slate-700">Gross Storage (FRL)</label>
+                            <div class="relative">
+                                <input type="number" id="totalStorage" step="any" class="w-full h-10 pl-3 pr-12 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="3540">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs font-medium">MCM</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="liveStorage" class="text-sm font-medium text-slate-700">Live Storage</label>
+                            <div class="relative">
+                                <input type="number" id="liveStorage" step="any" class="w-full h-10 pl-3 pr-12 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="2615">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs font-medium">MCM</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="deadStorage" class="text-sm font-medium text-slate-700">Dead Storage</label>
+                            <div class="relative">
+                                <input type="number" id="deadStorage" step="any" class="w-full h-10 pl-3 pr-12 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="925">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs font-medium">MCM</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="siltRate" class="text-sm font-medium text-slate-700">Siltation Rate</label>
+                            <div class="relative">
+                                <input type="number" id="siltRate" step="any" class="w-full h-10 pl-3 pr-16 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="0.5">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs font-medium">MCM/yr</span>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-4 border-t border-slate-100 my-2"></div>
+                        
+                        <div class="space-y-1.5">
+                            <label for="frl" class="text-sm font-medium text-slate-700">Full Reservoir Level (FRL)</label>
+                            <div class="relative">
+                                <input type="number" id="frl" step="any" class="w-full h-10 pl-3 pr-10 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="830.0">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs font-medium">m</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="mddl" class="text-sm font-medium text-slate-700">Min Drawdown Level</label>
+                            <div class="relative">
+                                <input type="number" id="mddl" step="any" class="w-full h-10 pl-3 pr-10 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="740.0">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs font-medium">m</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="initialLevel" class="text-sm font-medium text-slate-700">Initial Level</label>
+                            <div class="relative">
+                                <input type="number" id="initialLevel" step="any" class="w-full h-10 pl-3 pr-10 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="823.7">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs font-medium">m</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="initialVolume" class="text-sm font-medium text-slate-700">Initial Volume</label>
+                            <div class="relative">
+                                <input type="number" id="initialVolume" step="any" class="w-full h-10 pl-3 pr-12 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="2428">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs font-medium">MCM</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION C: Structural Mechanics -->
+                <section id="section-c" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden animate-enter hover:shadow-md transition-shadow duration-300 scroll-mt-24" style="animation-delay: 0.4s;">
+                    <div class="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center gap-2">
+                        <i data-lucide="settings" class="w-4 h-4 text-blue-600"></i>
+                        <h2 class="font-semibold text-navy-900 text-sm uppercase tracking-wide">C. Structural Mechanics & Outlets</h2>
+                    </div>
+                    <div class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="space-y-1.5">
+                            <label for="spillwayType" class="text-sm font-medium text-slate-700">Spillway Type</label>
+                            <select id="spillwayType" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm bg-white">
+                                <option value="ogee">Ogee (Gated)</option>
+                                <option value="chute">Chute</option>
+                                <option value="shaft">Shaft</option>
+                                <option value="siphon">Siphon</option>
+                            </select>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="totalGates" class="text-sm font-medium text-slate-700">Total Spillway Gates</label>
+                            <input type="number" id="totalGates" min="0" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="4">
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="operationalGates" class="text-sm font-medium text-slate-700">Operational Gates</label>
+                            <input type="number" id="operationalGates" min="0" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="4">
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="gateType" class="text-sm font-medium text-slate-700">Gate Mechanism</label>
+                            <select id="gateType" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm bg-white">
+                                <option value="radial">Radial (Tainter)</option>
+                                <option value="sluice">Sluice</option>
+                                <option value="flap">Flap</option>
+                                <option value="fixed">Fixed Wheel</option>
+                            </select>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="maxGateSpeed" class="text-sm font-medium text-slate-700">Max Gate Opening Speed</label>
+                            <div class="relative">
+                                <input type="number" id="maxGateSpeed" step="any" class="w-full h-10 pl-3 pr-14 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="20">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs font-medium">% / hr</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="maxDischarge" class="text-sm font-medium text-slate-700">Max Gated Discharge</label>
+                            <div class="relative">
+                                <input type="number" id="maxDischarge" step="any" class="w-full h-10 pl-3 pr-14 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="5400">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs font-medium">m³/s</span>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-3 border-t border-slate-100 my-2"></div>
+                        <div class="space-y-1.5">
+                            <label for="initialInflow" class="text-sm font-medium text-slate-700">Initial Inflow</label>
+                            <div class="relative">
+                                <input type="number" id="initialInflow" step="any" class="w-full h-10 pl-3 pr-14 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="286">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs font-medium">m³/s</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="initialOutflow" class="text-sm font-medium text-slate-700">Initial Outflow</label>
+                            <div class="relative">
+                                <input type="number" id="initialOutflow" step="any" class="w-full h-10 pl-3 pr-14 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="0">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs font-medium">m³/s</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="initialGateOpening" class="text-sm font-medium text-slate-700">Initial Gate Opening</label>
+                            <div class="relative">
+                                <input type="number" id="initialGateOpening" min="0" max="100" step="any" class="w-full h-10 pl-3 pr-10 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="0">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs font-medium">%</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION D: Telemetry & SCADA -->
+                <section id="section-d" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden animate-enter hover:shadow-md transition-shadow duration-300 scroll-mt-24" style="animation-delay: 0.5s;">
+                    <div class="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center gap-2">
+                        <i data-lucide="radio" class="w-4 h-4 text-blue-600"></i>
+                        <h2 class="font-semibold text-navy-900 text-sm uppercase tracking-wide">D. Telemetry & SCADA Configuration</h2>
+                    </div>
+                    <div class="p-6 space-y-6">
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-1.5">
+                                <label for="levelSensor" class="text-sm font-medium text-slate-700">Water Level Sensor Type</label>
+                                <select id="levelSensor" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm bg-white">
+                                    <option>Radar (Non-contact)</option>
+                                    <option>Pressure Transducer (Submersible)</option>
+                                    <option>Float & Pulley</option>
+                                    <option>Ultrasonic</option>
+                                </select>
+                            </div>
+                            <div class="space-y-1.5">
+                                <label for="commLink" class="text-sm font-medium text-slate-700">Primary Communication Link</label>
+                                <select id="commLink" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm bg-white">
+                                    <option>Fiber Optic (Leased Line)</option>
+                                    <option>4G/LTE VPN</option>
+                                    <option>VSAT Satellite</option>
+                                    <option>UHF Radio</option>
+                                </select>
+                            </div>
+                            <div class="space-y-1.5">
+                                <label for="backupPower" class="text-sm font-medium text-slate-700">Backup Power System</label>
+                                <select id="backupPower" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm bg-white">
+                                    <option>UPS + Diesel Generator</option>
+                                    <option>Battery Bank only</option>
+                                    <option>None</option>
+                                </select>
+                            </div>
+                            <div class="space-y-1.5">
+                                <label for="forecastHorizon" class="text-sm font-medium text-slate-700">AI Forecast Horizon</label>
+                                <select id="forecastHorizon" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm bg-white">
+                                    <option value="6">6 Hours</option>
+                                    <option value="12">12 Hours</option>
+                                    <option value="24" selected>24 Hours</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Live Data Config (Always visible for this high-security form) -->
+                        <div class="p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-4">
+                            <div class="flex items-center gap-2 text-sm text-slate-700 font-semibold mb-2">
+                                <i data-lucide="server" class="w-4 h-4 text-blue-600"></i> Secure SCADA API Connection
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="space-y-1.5">
+                                    <label for="apiEndpoint" class="text-xs font-medium text-slate-700">API Endpoint URL</label>
+                                    <input type="url" id="apiEndpoint" class="w-full h-9 px-3 rounded border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="https://api.scada.local/v1/data">
+                                </div>
+                                <div class="space-y-1.5">
+                                    <label for="apiKey" class="text-xs font-medium text-slate-700">Bearer Token / API Key</label>
+                                    <div class="relative">
+                                        <input type="password" id="apiKey" class="w-full h-9 px-3 pr-10 rounded border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="••••••••••••••••">
+                                        <button type="button" onclick="togglePassword('apiKey', 'eyeIcon1')" class="absolute right-2 top-1.5 text-slate-400 hover:text-slate-600">
+                                            <i data-lucide="eye" id="eyeIcon1" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- SECTION E: Safety Thresholds -->
+                <section id="section-e" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden animate-enter hover:shadow-md transition-shadow duration-300 scroll-mt-24" style="animation-delay: 0.6s;">
+                    <div class="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center gap-2">
+                        <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-500"></i>
+                        <h2 class="font-semibold text-navy-900 text-sm uppercase tracking-wide">E. Safety & Flood Warning Thresholds</h2>
+                    </div>
+                    
+                    <div class="mx-6 mt-6 p-4 bg-amber-50 border border-amber-200 rounded-lg flex items-start gap-3">
+                        <i data-lucide="shield-alert" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+                        <p class="text-sm text-amber-800 leading-relaxed">
+                            <strong>Validation Rule:</strong> The system will strictly enforce logical ordering: <br>
+                            <span class="font-mono text-xs bg-amber-100 px-1 rounded mt-1 inline-block">Warning Level &lt; Danger Level &lt; Critical Level &lt; Max Permitted Level</span>
+                        </p>
+                    </div>
+
+                    <div class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="space-y-1.5">
+                            <label for="warningLevel" class="text-sm font-medium text-slate-700">Warning Level</label>
+                            <div class="relative">
+                                <input type="number" id="warningLevel" step="any" required class="w-full h-10 pl-3 pr-10 rounded-lg border border-slate-300 focus:border-amber-500 outline-none text-sm font-mono" placeholder="825.0">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs font-medium">m</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="dangerLevel" class="text-sm font-medium text-slate-700">Danger Level</label>
+                            <div class="relative">
+                                <input type="number" id="dangerLevel" step="any" required class="w-full h-10 pl-3 pr-10 rounded-lg border border-slate-300 focus:border-orange-500 outline-none text-sm font-mono" placeholder="828.0">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs font-medium">m</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="criticalLevel" class="text-sm font-medium text-slate-700">Critical Level</label>
+                            <div class="relative">
+                                <input type="number" id="criticalLevel" step="any" required class="w-full h-10 pl-3 pr-10 rounded-lg border border-slate-300 focus:border-red-500 outline-none text-sm font-mono" placeholder="830.0">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs font-medium">m</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="maxPermittedLevel" class="text-sm font-medium text-slate-700">Max Permitted Level</label>
+                            <div class="relative">
+                                <input type="number" id="maxPermittedLevel" step="any" required class="w-full h-10 pl-3 pr-10 rounded-lg border border-slate-300 focus:border-red-600 outline-none text-sm font-mono" placeholder="835.0">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs font-medium">m</span>
+                            </div>
+                        </div>
+                        
+                        <div class="lg:col-span-4 border-t border-slate-100 my-2">
+                            <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-4 mt-2">Downstream River Impact</h3>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="downstreamWarning" class="text-sm font-medium text-slate-700">Downstream Warning Flow</label>
+                            <div class="relative">
+                                <input type="number" id="downstreamWarning" step="any" class="w-full h-10 pl-3 pr-14 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="900">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs font-medium">m³/s</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="downstreamDanger" class="text-sm font-medium text-slate-700">Downstream Danger Flow</label>
+                            <div class="relative">
+                                <input type="number" id="downstreamDanger" step="any" class="w-full h-10 pl-3 pr-14 rounded-lg border border-slate-300 focus:border-red-500 outline-none text-sm font-mono" placeholder="1200">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs font-medium">m³/s</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="rateOfRise" class="text-sm font-medium text-slate-700">Max Safe Rate of Rise</label>
+                            <div class="relative">
+                                <input type="number" id="rateOfRise" step="any" class="w-full h-10 pl-3 pr-16 rounded-lg border border-slate-300 focus:border-amber-500 outline-none text-sm font-mono" placeholder="0.5">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs font-medium">m / hr</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION F: Cryptographic Auth & TPI -->
+                <section id="section-f" class="bg-white rounded-xl border border-red-200 shadow-sm overflow-hidden animate-enter hover:shadow-md transition-shadow duration-300 relative scroll-mt-24" style="animation-delay: 0.7s;">
+                    <div class="absolute top-0 left-0 w-1 h-full bg-red-500"></div>
+                    <div class="px-6 py-4 border-b border-slate-200 bg-red-50/50 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-red-600"></i>
+                            <h2 class="font-semibold text-navy-900 text-sm uppercase tracking-wide">F. Cryptographic Authorization & TPI</h2>
+                        </div>
+                        <span class="text-xs font-semibold text-red-600 bg-red-100 px-2 py-1 rounded border border-red-200">Mandatory</span>
+                    </div>
+                    <div class="p-6 space-y-6">
+                        
+                        <!-- Legal Checkboxes -->
+                        <div class="space-y-3 bg-slate-50 p-4 rounded-lg border border-slate-200">
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" id="confirmThresholds" required class="w-5 h-5 mt-0.5 rounded border-slate-300 text-red-600 focus:ring-red-500">
+                                <div>
+                                    <span class="text-sm font-semibold text-slate-800 group-hover:text-red-700 transition-colors block">Engineering Verification</span>
+                                    <span class="text-xs text-slate-500">I confirm that all structural and hydrological parameters have been verified against physical engineering blueprints.</span>
+                                </div>
+                            </label>
+                            
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" id="confirmAudit" required class="w-5 h-5 mt-0.5 rounded border-slate-300 text-red-600 focus:ring-red-500">
+                                <div>
+                                    <span class="text-sm font-semibold text-slate-800 group-hover:text-red-700 transition-colors block">Immutable Ledger Acknowledgment</span>
+                                    <span class="text-xs text-slate-500">I understand that this action generates a permanent, cryptographically signed entry in the national dam safety ledger.</span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Two Person Integrity (TPI) -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-100">
+                            
+                            <!-- Primary Approver -->
+                            <div class="space-y-4">
+                                <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2"><i data-lucide="user" class="w-4 h-4 text-blue-600"></i> Primary Approver</h3>
+                                <div class="space-y-1.5">
+                                    <label for="adminName" class="text-xs font-medium text-slate-700">Full Name <span class="text-red-500">*</span></label>
+                                    <input type="text" id="adminName" required class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm" placeholder="e.g. Eng. Rajesh Kumar">
+                                </div>
+                                <div class="space-y-1.5">
+                                    <label for="adminEmail" class="text-xs font-medium text-slate-700">Official Email <span class="text-red-500">*</span></label>
+                                    <input type="email" id="adminEmail" required class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:border-blue-500 outline-none text-sm font-mono" placeholder="r.kumar@cwc.gov.in">
+                                </div>
+                                <div class="space-y-1.5">
+                                    <label for="adminPin" class="text-xs font-medium text-slate-700 flex items-center gap-2">
+                                        Admin Authorization PIN <span class="text-red-500">*</span>
+                                        <i data-lucide="key" class="w-3 h-3 text-slate-400"></i>
+                                    </label>
+                                    <input type="password" id="adminPin" required maxlength="6" pattern="\d{6}" class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:border-red-500 outline-none text-sm font-mono tracking-[0.3em]" placeholder="••••••">
+                                </div>
+                            </div>
+
+                            <!-- Secondary Approver (TPI) -->
+                            <div class="space-y-4 p-4 bg-slate-50 rounded-lg border border-slate-200">
+                                <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-emerald-600"></i> Secondary Approver (TPI)</h3>
+                                <p class="text-xs text-slate-500 mb-2">A second authorized official must co-sign this registration.</p>
+                                <div class="space-y-1.5">
+                                    <label for="tpiEmail" class="text-xs font-medium text-slate-700">TPI Email Address <span class="text-red-500">*</span></label>
+                                    <input type="email" id="tpiEmail" required class="w-full h-10 px-3 rounded-lg border border-slate-300 focus:border-emerald-500 outline-none text-sm font-mono" placeholder="director@dam-safety.gov.in">
+                                </div>
+                                <div class="flex items-center gap-2 mt-2">
+                                    <button type="button" onclick="simulateOTP()" id="otpBtn" class="text-xs font-semibold bg-white border border-slate-300 px-3 py-1.5 rounded text-slate-700 hover:bg-slate-100 transition-colors w-full">
+                                        Generate TPI OTP
+                                    </button>
+                                </div>
+                                <div id="otpField" class="hidden space-y-1.5 mt-3 animate-enter">
+                                    <label for="tpiOtp" class="text-xs font-medium text-slate-700">Enter 6-Digit OTP</label>
+                                    <input type="text" id="tpiOtp" maxlength="6" class="w-full h-10 px-3 rounded-lg border border-emerald-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm font-mono tracking-widest text-center" placeholder="123456">
+                                    <p class="text-[10px] text-emerald-600 font-medium">OTP sent to secure device ending in ***99.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- IP Whitelisting Notice -->
+                        <div class="flex items-center gap-2 text-xs text-slate-500 bg-slate-100 p-3 rounded-lg">
+                            <i data-lucide="network" class="w-4 h-4 text-slate-400"></i>
+                            <span>Your current IP <strong class="text-slate-700 font-mono">103.45.XX.XX</strong> will be bound to this request. IP whitelisting must be active on the SCADA firewall.</span>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- Form Actions -->
+                <div class="flex items-center justify-between gap-4 pt-6 pb-12 animate-enter" style="animation-delay: 0.8s;">
+                    <div class="flex items-center gap-2 text-xs text-slate-400">
+                        <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                        <span id="draftStamp">No draft saved yet</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <button type="button" onclick="saveDraft()" class="px-6 py-2.5 rounded-lg border border-slate-300 text-slate-700 font-medium text-sm hover:bg-slate-50 transition-colors focus:outline-none focus:ring-2 focus:ring-slate-200">
+                            Save Draft
+                        </button>
+                        <button type="submit" id="submitBtn" class="px-8 py-2.5 rounded-lg bg-navy-900 text-white font-medium text-sm hover:bg-slate-800 transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-1 flex items-center gap-2 disabled:opacity-75 disabled:cursor-wait">
+                            <span id="btnText">Sign & Execute Registration</span>
+                            <i data-lucide="fingerprint" id="btnIcon" class="w-4 h-4 text-emerald-400"></i>
+                            <svg id="btnSpinner" class="hidden animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </main>
+
+    <!-- Success Modal Overlay -->
+    <div id="successModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl transform scale-95 transition-transform duration-300 flex flex-col items-center text-center relative overflow-hidden" id="modalContent">
+            
+            <!-- Digital Watermark for Security -->
+            <div class="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
+                <i data-lucide="shield-check" class="w-48 h-48"></i>
+            </div>
+
+            <div class="w-20 h-20 mb-4 rounded-full bg-emerald-100 flex items-center justify-center z-10">
+                <svg class="w-10 h-10 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path class="checkmark-circle" stroke-linecap="round" stroke-linejoin="round" d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" />
+                    <path class="checkmark-check" stroke-linecap="round" stroke-linejoin="round" d="M9 12L11 14L15 10" />
+                </svg>
+            </div>
+            <h3 class="text-xl font-bold text-navy-900 mb-2 z-10">Cryptographic Registration Success</h3>
+            <p class="text-slate-500 text-sm mb-6 z-10">The dam configuration has been successfully signed, encrypted, and committed to the PRAVAH AI ledger.</p>
+            
+            <div class="w-full bg-slate-50 rounded-lg p-4 text-left mb-6 border border-slate-200 space-y-3 z-10">
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-slate-500">Registry Transaction:</span>
+                    <span class="font-mono font-semibold text-slate-800" id="txnId">TXN-XXXX-XXXX</span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-slate-500">Digital Signature:</span>
+                    <span class="font-mono text-emerald-600 truncate max-w-[150px]" id="hashId">e3b0c44298fc1c149afbf4c8996fb924...</span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-slate-500">Approved By:</span>
+                    <span class="font-mono text-slate-800 text-[10px]">2 Signatures Verified</span>
+                </div>
+            </div>
+            
+            <button type="button" onclick="openDashboard()" class="w-full py-2.5 bg-navy-900 text-white rounded-lg font-medium text-sm hover:bg-slate-800 transition-colors z-10">
+                Return to Secure Dashboard
+            </button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        lucide.createIcons();
+
+        // --- Scroll Progress & Nav Highlighting ---
+        window.addEventListener('scroll', () => {
+            // Progress Bar
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('progressBar').style.width = scrolled + '%';
+
+            // Nav Highlight
+            const sections = document.querySelectorAll('section');
+            const navItems = document.querySelectorAll('.nav-item');
+            let current = '';
+
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (scrollY >= sectionTop - 100) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navItems.forEach(item => {
+                item.classList.remove('active', 'border-blue-600');
+                item.classList.add('border-transparent');
+                if (item.getAttribute('href') === `#${current}`) {
+                    item.classList.add('active', 'border-blue-600');
+                    item.classList.remove('border-transparent');
+                }
+            });
+        });
+
+        // --- Password Toggle ---
+        function togglePassword(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                input.type = 'password';
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        // --- OTP Simulation ---
+        function simulateOTP() {
+            const btn = document.getElementById('otpBtn');
+            const field = document.getElementById('otpField');
+            
+            btn.textContent = 'Dispatching Secure SMS...';
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-wait');
+
+            setTimeout(() => {
+                btn.classList.add('hidden');
+                field.classList.remove('hidden');
+                document.getElementById('tpiOtp').focus();
+            }, 1500);
+        }
+
+        // --- Form Submission Simulation ---
+        function handleSubmit(e) {
+            e.preventDefault();
+            
+            // Basic PIN check
+            const pin = document.getElementById('adminPin').value;
+            if (pin.length !== 6) {
+                alert('Security Error: The Admin Authorization PIN must be exactly 6 digits.');
+                return;
+            }
+
+            // TPI Check (If OTP was triggered, require it)
+            const otpField = document.getElementById('otpField');
+            if (!otpField.classList.contains('hidden')) {
+                const otp = document.getElementById('tpiOtp').value;
+                if (otp.length !== 6) {
+                    alert('TPI Error: Please enter the 6-digit OTP sent to the secondary approver.');
+                    return;
+                }
+            }
+
+            // Validate Thresholds
+            const warn = parseFloat(document.getElementById('warningLevel').value);
+            const danger = parseFloat(document.getElementById('dangerLevel').value);
+            const critical = parseFloat(document.getElementById('criticalLevel').value);
+            const max = parseFloat(document.getElementById('maxPermittedLevel').value);
+
+            if (![warn, danger, critical, max].every(Number.isFinite)) {
+                alert('Validation Error: Enter all four safety thresholds.');
+                return;
+            }
+            if (!(warn < danger && danger < critical && critical < max)) {
+                alert('Validation Error: Safety thresholds must follow the strict order:\nWarning < Danger < Critical < Max Permitted.');
+                return;
+            }
+
+            const btn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            const btnIcon = document.getElementById('btnIcon');
+            const spinner = document.getElementById('btnSpinner');
+
+            // Simulate Cryptographic API Call
+            btn.disabled = true;
+            btnText.textContent = 'Generating RSA Keypair...';
+            btnIcon.classList.add('hidden');
+            spinner.classList.remove('hidden');
+
+            setTimeout(() => {
+                btnText.textContent = 'Signing Payload...';
+                
+                setTimeout(() => {
+                    btnText.textContent = 'Committing to Ledger...';
+
+                    setTimeout(() => {
+                        // Generate random cryptographic visual data
+                        const txn = 'TXN-' + Math.random().toString(36).substring(2, 6).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+                        const mockHash = Array.from({length: 32}, () => Math.floor(Math.random()*16).toString(16)).join('');
+                        
+                        document.getElementById('txnId').textContent = txn;
+                        document.getElementById('hashId').textContent = mockHash + '...';
+                        saveCfg();
+
+                        // Show Modal
+                        const modal = document.getElementById('successModal');
+                        const modalContent = document.getElementById('modalContent');
+                        
+                        modal.classList.remove('pointer-events-none', 'opacity-0');
+                        setTimeout(() => {
+                            modalContent.classList.remove('scale-95');
+                            modalContent.classList.add('scale-100');
+                        }, 50);
+
+                        // Reset button state
+                        btn.disabled = false;
+                        btnText.textContent = 'Sign & Execute Registration';
+                        btnIcon.classList.remove('hidden');
+                        spinner.classList.add('hidden');
+
+                    }, 1500); // End commit
+                }, 1500); // End sign
+            }, 1500); // End generate
+        }
+
+
+        // ===== Pravah integration: storage + navigation =====
+        const CFG_KEY = 'pravah_cfg_v1', DRAFT_KEY = 'pravah_draft_v1';
+        // Non-secret fields only. PIN, OTP, API key and approver emails are never stored.
+        const CFG_FIELDS = ['damName','damId','riverName','damType','constructionYear','damHeight','crestLength','latitude','longitude',
+          'catchmentArea','maxFloodVolume','totalStorage','liveStorage','deadStorage','siltRate','frl','mddl','initialLevel','initialVolume',
+          'spillwayType','totalGates','operationalGates','gateType','maxGateSpeed','maxDischarge','initialInflow','initialOutflow','initialGateOpening',
+          'levelSensor','commLink','backupPower','forecastHorizon',
+          'warningLevel','dangerLevel','criticalLevel','maxPermittedLevel','downstreamWarning','downstreamDanger','rateOfRise'];
+        const EXAMPLE = {damName:'Tehri Dam',damId:'IND-UK-THR-001',riverName:'Bhagirathi',damType:'gravity',constructionYear:'2006',damHeight:'260.5',crestLength:'575',
+          latitude:'30.377',longitude:'78.480',catchmentArea:'7540',maxFloodVolume:'5400',totalStorage:'3540',liveStorage:'2615',deadStorage:'925',siltRate:'0.5',
+          frl:'830.0',mddl:'740.0',initialLevel:'823.7',initialVolume:'2428',spillwayType:'ogee',totalGates:'4',operationalGates:'4',gateType:'radial',maxGateSpeed:'20',
+          maxDischarge:'5400',initialInflow:'286',initialOutflow:'0',initialGateOpening:'0',forecastHorizon:'24',
+          warningLevel:'825.0',dangerLevel:'828.0',criticalLevel:'830.0',maxPermittedLevel:'835.0',downstreamWarning:'900',downstreamDanger:'1200',rateOfRise:'0.5'};
+
+        function readFields() {
+            const o = {};
+            CFG_FIELDS.forEach(id => { const el = document.getElementById(id); if (el) o[id] = el.value; });
+            return o;
+        }
+        function fillFields(o) {
+            CFG_FIELDS.forEach(id => { const el = document.getElementById(id); if (el && o[id] !== undefined && o[id] !== '') el.value = o[id]; });
+        }
+        function saveCfg() {
+            try {
+                const o = readFields(); o.savedAt = new Date().toISOString();
+                localStorage.setItem(CFG_KEY, JSON.stringify(o));
+                localStorage.removeItem(DRAFT_KEY);
+            } catch (e) {}
+        }
+        function saveDraft() {
+            try {
+                localStorage.setItem(DRAFT_KEY, JSON.stringify(readFields()));
+                document.getElementById('draftStamp').textContent = 'Draft saved ' + new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+            } catch (e) {
+                document.getElementById('draftStamp').textContent = 'Could not save draft in this browser';
+            }
+        }
+        function loadExample() { fillFields(EXAMPLE); document.getElementById('draftStamp').textContent = 'Tehri Dam example loaded. Add approver details to sign.'; }
+
+        // Navigation: ask the parent shell (index.html) to switch pages; fall back to direct links when opened alone.
+        function navTo(page, e) {
+            if (e) e.preventDefault();
+            if (window.parent !== window) window.parent.postMessage({ pravah: 'go', page: page }, '*');
+            else location.href = page === 'home' ? 'index.html' : page + '.html';
+        }
+        function openDashboard() { closeModal(); setTimeout(() => navTo('dashboard'), 250); }
+
+        (function restrictFormClipboard() {
+            const form = document.getElementById('damRegistrationForm');
+            ['copy', 'cut', 'paste'].forEach(type => {
+                form.addEventListener(type, event => event.preventDefault(), true);
+            });
+            form.addEventListener('contextmenu', event => event.preventDefault());
+            form.addEventListener('keydown', event => {
+                const key = event.key.toLowerCase();
+                const clipboardShortcut = (event.ctrlKey || event.metaKey) && ['c', 'x', 'v'].includes(key);
+                const insertShortcut = event.key === 'Insert' && (event.ctrlKey || event.shiftKey);
+                if (clipboardShortcut || insertShortcut) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+            }, true);
+        })();
+
+        (function startSessionCountdown() {
+            const expiry = document.getElementById('session-expiry');
+            const deadline = Date.now() + 15 * 60 * 1000;
+            let expired = false;
+            function updateCountdown() {
+                const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+                const minutes = Math.floor(remaining / 60);
+                const seconds = remaining % 60;
+                expiry.textContent = 'Session Expires: ' + String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+                if (remaining === 0 && !expired) {
+                    expired = true;
+                    clearInterval(timer);
+                    window.alert('Your session has timed out. You will be returned to the home page.');
+                    navTo('home');
+                }
+            }
+            updateCountdown();
+            const timer = setInterval(updateCountdown, 1000);
+        })();
+
+        // On load: restore saved setup (or draft) and tell the shell which page is showing.
+        (function init() {
+            try {
+                const saved = localStorage.getItem(CFG_KEY) || localStorage.getItem(DRAFT_KEY);
+                if (saved) fillFields(JSON.parse(saved));
+            } catch (e) {}
+            if (window.parent !== window) window.parent.postMessage({ pravah: 'page', page: 'form' }, '*');
+        })();
+
+        function closeModal() {
+            const modal = document.getElementById('successModal');
+            const modalContent = document.getElementById('modalContent');
+            
+            modalContent.classList.remove('scale-100');
+            modalContent.classList.add('scale-95');
+            modal.classList.add('opacity-0');
+            
+            setTimeout(() => {
+                modal.classList.add('pointer-events-none');
+                // Optional: Reset form
+                // document.getElementById('damRegistrationForm').reset();
+            }, 300);
+        }
+    </script>
+</body>
+</html>
